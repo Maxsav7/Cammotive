@@ -31,7 +31,20 @@ async function query(queries: Query[]): Promise<Result[]> {
       cache: "no-store",
       signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) throw new Error("Booking database request failed");
+    console.log("[D1 DEBUG]", {
+      connection: viaWorker() ? "proxy" : "REST",
+      queryCount: queries.length,
+      httpStatus: response.status
+    });
+    if (!response.ok) {
+      const details = await response.json().catch(() => null);
+      console.error("[D1 ERROR]", {
+        codes: details?.errors?.map(
+          (e: { code?: number }) => e.code
+        )
+      });
+      throw new Error("Booking database request failed");
+    }
     const body = await response.json() as { success: boolean; result?: Result[] };
     if (!body.success || !body.result?.length || body.result.some(r => !r.success)) throw new Error("Booking database query failed");
     return body.result;
