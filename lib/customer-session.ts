@@ -13,11 +13,21 @@ export async function createSession(emailHash: string) {
   return value;
 }
 
-export async function sessionEmailHash(request: Request) {
+function bearer(request: Request) {
   const authorization = request.headers.get("authorization") ?? "";
   if (!/^Bearer [a-f0-9]{64}$/.test(authorization)) throw new HttpError(401, "Please sign in again.");
+  return authorization.slice(7);
+}
+
+export async function sessionEmailHash(request: Request) {
   const row = await db.prepare("SELECT email_hash FROM customer_sessions WHERE token_hash = ? AND expires > ?")
-    .bind(await digest(authorization.slice(7)), Math.floor(Date.now() / 1000)).first();
+    .bind(await digest(bearer(request)), Math.floor(Date.now() / 1000)).first();
   if (!row) throw new HttpError(401, "Your session ended. Please sign in again.");
   return String(row.email_hash);
+}
+
+// Ends the session whose token this request carries (only someone holding the
+// token can end it).
+export async function endSession(request: Request) {
+  await db.prepare("DELETE FROM customer_sessions WHERE token_hash = ?").bind(await digest(bearer(request))).run();
 }

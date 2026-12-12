@@ -2,6 +2,8 @@
 export const securityHeaders = {
   "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000",
+  // A site that opens this one in a new window gets no handle on it (and vice versa).
+  "Cross-Origin-Opener-Policy": "same-origin",
 };
 
 // For responses that aren't pages (API answers, files): nothing in them runs.
