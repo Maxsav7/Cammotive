@@ -74,11 +74,17 @@ API returns 503 and the UI shows the call/text alternative.
   raw body, 5-minute timestamp tolerance, constant-time comparison) or by the
   server asking Stripe for the Checkout Session itself. Webhooks are idempotent.
 - My appointments uses a one-time 6-digit code sent to the booking email (stored
-  as a keyed hash, 15-minute expiry, 5 attempts, rate-limited per address and
-  IP, identical responses whether or not the email has bookings), then a
-  1-hour session token held only in the browser tab. The link in the
+  as a keyed hash, 15-minute expiry, 5 attempts per code and at most 10 guesses
+  an hour and 20 a day per address however many codes are requested,
+  rate-limited per IP too, identical responses whether or not the email has
+  bookings), then a 1-hour session token held only in the browser tab; "Sign
+  out" ends it on the server as well. The link in the
   confirmation email is a keyed hash of the booking code and signs in the same way.
 - Customers can only see and cancel bookings made with their own email.
+- Free text (name, vehicle, address, timing, notes) refuses control characters,
+  Unicode line separators and invisible direction overrides, so what Cam reads in
+  emails, the dashboard and his calendar is what was typed. Only quote notes may
+  span lines.
 - Cam's dashboard (/admin) signs in with email and password, only for
   `CAM_BOOKING_EMAIL` / `ADMIN_EMAILS`. Passwords (10+ characters) are stored
   only as PBKDF2-SHA256 (100,000 iterations, the Workers maximum, random salt)
@@ -161,8 +167,9 @@ Do not expose a Worker origin bypassing its expected Cloudflare ingress.
 
 ## Headers and release checks
 
-Both builds enforce anti-framing, nosniff, no-referrer, restricted permissions
-and HSTS. Pages enforce a content security policy with a fresh nonce per request
+Both builds enforce anti-framing, nosniff, no-referrer, restricted permissions,
+HSTS and `Cross-Origin-Opener-Policy: same-origin` (a site that opens this one in
+a new window gets no handle on it). Pages enforce a content security policy with a fresh nonce per request
 (`proxy.ts`, `lib/security-headers.ts`): only scripts carrying the nonce run, plus
 what they load themselves (`'strict-dynamic'`, used by the Turnstile script), so
 injected markup (`<script>`, inline event handlers, `javascript:` links) doesn't
@@ -195,8 +202,9 @@ patched 0.35.5 and 1.2.2. Next.js itself already shipped sharp 0.35.5; the old
 copy was only inside Miniflare and vinext. Remove each override once the
 packages that depend on it ship the patched version themselves.
 
-Accepted until 2027-01-15: `braces` GHSA-vfj7-8cjw-p6xm. No patched release
-exists. It is reached only through eslint-config-next and vinext's
-vite-plugin-commonjs, neither of which runs on Vercel, and both only expand glob
-patterns written in this repository. Recheck https://github.com/advisories/GHSA-vfj7-8cjw-p6xm
-before the review date.
+December 2026: `ws` (GHSA-37g9-w4hg-h9qr, reached through Miniflare and the
+Cloudflare Vite plugin) is pinned to the patched 8.23.2 with an override;
+`cross-spawn` (eslint) is on 7.1.2; Vite is on 8.4.2, which now builds vinext's
+Worker; the moderate lint/build-tool advisories were cleared with `npm audit fix`.
+No advisory is waived: the old `braces`, `picomatch` and Vite entries were
+retired. `npm audit` reports 0 vulnerabilities.
