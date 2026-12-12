@@ -632,7 +632,7 @@ for (const runtime of ["vercel-rest", "vercel-worker", "cloudflare-binding"]) {
         for (const changes of [{ name: "Eve\u202Egnp.exe" }, { vehicle: "2024 \u2066Sedan\u2069" }, { address: "100 Synthetic\u0085Street" }, { name: "Audit\u2028Customer" }])
           assert.equal((await route.POST(request({ ...valid(), ...changes }))).status, 400, JSON.stringify(changes));
         assert.equal(await count("secure_bookings"), 0);
-        const body = { service: "ceramic", vehicle: "2023 Mustang Mach-E", name: "José Núñez", email: "quote@example.com", phone: "2105550126", timing: "Next month", notes: "Swirls on the hood.\r\nParked in a garage.", turnstileToken: "valid-quote" };
+        const body = { service: "ceramic", vehicle: "2023 Mustang Mach-E", name: "José Núñez", email: "quote@example.com", phone: "2103930126", timing: "Next month", notes: "Swirls on the hood.\r\nParked in a garage.", turnstileToken: "valid-quote" };
         assert.equal((await quote.POST(request({ ...body, notes: "Hidden \u202Etxet" }))).status, 400);
         assert.equal((await quote.POST(request({ ...body, timing: "Next\nmonth" }))).status, 400, "single-line fields stay single-line");
         const response = await quote.POST(request(body));
