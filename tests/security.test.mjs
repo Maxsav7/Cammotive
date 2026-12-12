@@ -432,6 +432,30 @@ for (const runtime of ["vercel-rest", "vercel-worker", "cloudflare-binding"]) {
         await database.prepare("UPDATE booking_payments SET cancelled_by = 'customer' WHERE code = ?").bind(kept.confirmationCode).run();
         assert.equal((await (await route.POST(request(valid()))).json()).discount, 0);
       });
+      await t.test("first visit can't be had again with another spelling of the same email, by a past customer's phone, or two checkouts at once", async () => {
+        const fresh = () => { store.fullLimits.clear(); return database.prepare("DELETE FROM booking_limits").run(); };
+        const quote = async (more, time = "12:00 PM", date = valid().date) => { await fresh(); return (await (await route.POST(request({ ...valid(), time, date, ...more }))).json()).discount; };
+        // The same inbox: Gmail ignores dots and anything after "+"; most providers ignore "+tags".
+        await reset();
+        await book({ ...valid(), email: "sam.lee@gmail.com", phone: "2103930161" });
+        assert.equal(await quote({ email: "samlee+car2@gmail.com", phone: "2103930162" }), 0, "Gmail dots and +tag");
+        assert.equal(await quote({ email: "S.A.M.L.E.E@googlemail.com", phone: "2103930163" }, "4:00 PM"), 0, "googlemail.com is Gmail");
+        assert.equal(await quote({ email: "samlee2@gmail.com", phone: "2103930164" }, "8:00 AM", future(8)), 25, "a different Gmail address still qualifies");
+        await reset();
+        await book({ ...valid(), email: "audit@example.com" });
+        assert.equal(await quote({ email: "audit+again@example.com", phone: "2103930165" }), 0, "+tag on any provider");
+        // A past customer is one by phone too, even if their first booking wasn't discounted.
+        await reset();
+        await book({ ...valid(), packageId: "maintenance", addOnIds: [], email: "first@example.com", phone: "2103930166" });
+        assert.equal(await quote({ email: "second@example.com", phone: "2103930166" }), 0, "paid Maintenance Detail, same phone");
+        assert.equal(await quote({ email: "First@Example.com", phone: "2103930167" }, "4:00 PM"), 0, "paid Maintenance Detail, same email");
+        // Two checkouts open at once from one phone with different emails: only the first gets it.
+        await reset();
+        const a = await (await route.POST(request({ ...valid(), email: "one@example.com", phone: "2103930168" }))).json();
+        assert.equal(a.discount, 25);
+        assert.equal(await quote({ email: "two@example.com", phone: "2103930168" }), 0, "same phone while the first is being paid for");
+        assert.equal(await quote({ email: "o.n.e+x@example.com", phone: "2103930169" }, "4:00 PM"), 25, "dots only count at Gmail");
+      });
       await t.test("webhooks need a valid, recent Stripe signature, and duplicates are harmless", async () => {
         await reset(); const { confirmationCode: code } = await (await route.POST(request(valid()))).json();
         const session = { ...sessionFor(code), status: "complete", payment_status: "paid", payment_intent: "pi_test_forged" };
