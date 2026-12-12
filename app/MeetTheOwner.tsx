@@ -12,9 +12,9 @@ export default function MeetTheOwner() {
       <p className="owner-signature"><strong>Camron Freeman</strong><span>Owner, Camotive Detailing</span></p>
     </div>
     <figure className="owner-photo">
-      <img src="/work/camron-freeman-720.webp" srcSet="/work/camron-freeman-720.webp 720w, /work/camron-freeman-1180.webp 1180w"
+      <img src="/work/camron-freeman-porsche-720.webp" srcSet="/work/camron-freeman-porsche-720.webp 720w, /work/camron-freeman-porsche-1180.webp 1180w"
         sizes="(max-width: 800px) calc(100vw - 44px), 42vw" width={1180} height={1475} decoding="async"
-        alt="Camron Freeman, owner of Camotive Detailing, smiling in a white shirt" />
+        alt="Camron Freeman, owner of Camotive Detailing, arms crossed in a Camotive shirt in front of a gray Porsche 911" />
     </figure>
   </section>;
 }
