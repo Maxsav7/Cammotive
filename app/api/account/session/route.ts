@@ -1,7 +1,7 @@
 import { signInSchema } from "@/lib/booking-validation";
 import { db, limit, limitRequest, requireBooking } from "@/lib/booking-store";
-import { digest, failure, HttpError, json, readJson } from "@/lib/booking-security";
-import { createSession } from "@/lib/customer-session";
+import { configuredOrigin, digest, failure, HttpError, json, readJson } from "@/lib/booking-security";
+import { createSession, endSession } from "@/lib/customer-session";
 
 const WRONG = "That code isn't right or has expired. Check the latest email, or request a new code.";
 
@@ -22,7 +22,9 @@ export async function POST(request: Request) {
       emailHash = String(row.email_hash);
     } else {
       emailHash = await digest(parsed.data.email);
+      // At most 10 guesses an hour and 20 a day per address, however many codes are requested.
       await limit("signin-attempts", emailHash, 10, 3600);
+      await limit("signin-attempts-day", emailHash, 20, 86400);
       // Count the attempt before checking, so parallel guesses can't exceed the limit.
       const row = await db.prepare("UPDATE customer_codes SET attempts = attempts + 1 WHERE email_hash = ? AND expires > ? AND attempts < 5 RETURNING code_hash")
         .bind(emailHash, now).first();
@@ -30,5 +32,16 @@ export async function POST(request: Request) {
       await db.prepare("DELETE FROM customer_codes WHERE email_hash = ?").bind(emailHash).run();
     }
     return json({ session: await createSession(emailHash) }, 201);
+  } catch (error) { return failure(error); }
+}
+
+// Sign out: the session ends on the server, so a copied token stops working too.
+export async function DELETE(request: Request) {
+  try {
+    requireBooking();
+    if (request.headers.get("origin") !== configuredOrigin()) throw new HttpError(403, "Request origin is not allowed.");
+    await limitRequest(request, "signout", 30);
+    await endSession(request);
+    return json({ signedOut: true });
   } catch (error) { return failure(error); }
 }

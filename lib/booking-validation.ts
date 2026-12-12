@@ -2,7 +2,13 @@ import { z } from "zod";
 import { prices, extras, includedAddOns, bookingTimes, bookablePackages, bookingWindowDays, quoteServices } from "./booking-catalog";
 import { emailProblem, phoneDigits, phoneProblem } from "./contact-checks";
 import { HttpError } from "./booking-security";
-const text = (min: number, max: number) => z.string().trim().min(min).max(max).refine(v => !/[\u0000-\u001f\u007f]/.test(v));
+// Free text from customers. Refused: control characters (C0, DEL, C1), Unicode line
+// separators, and the invisible direction overrides and isolates that make text
+// display differently from what it says, in Cam's emails, dashboard and calendar.
+// Only a quote's notes may span lines (plain newlines; Windows ones are converted).
+const hidden = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/;
+const text = (min: number, max: number) => z.string().trim().min(min).max(max).refine(v => !hidden.test(v));
+const note = (max: number) => z.string().transform(v => v.replace(/\r\n?/g, "\n").trim()).pipe(z.string().max(max).refine(v => !hidden.test(v.replace(/\n/g, ""))));
 export function chicagoDay(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
@@ -70,7 +76,7 @@ export const quoteSchema = z.object({
   email: contactEmail,
   phone: contactPhone,
   timing: text(0, 200).optional().default(""),
-  notes: text(0, 1500).optional().default(""),
+  notes: note(1500).optional().default(""),
   turnstileToken: z.string().min(1).max(2048),
 }).strict();
 export function estimate(input: z.infer<typeof bookingSchema>) {

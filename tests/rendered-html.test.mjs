@@ -164,6 +164,8 @@ test("security headers and private API cache policy are present", async () => {
   assert.equal(response.headers.get("x-frame-options"), "DENY");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  // Another site that opens this one in a new window gets no handle on it.
+  assert.equal(response.headers.get("cross-origin-opener-policy"), "same-origin");
   assert.match(response.headers.get("content-security-policy"), /frame-ancestors 'none'/);
   const status = await fetch(`${origin}/api/appointments/status`);
   assert.match(status.headers.get("cache-control"), /no-store/);

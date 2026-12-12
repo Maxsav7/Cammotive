@@ -204,7 +204,12 @@ test("book with a deposit, view in My appointments, cancel and keep the deposit"
   await expect(page).toHaveURL(/\/appointment$/);
   await expect(page.getByRole("heading", { name: "Your appointments" })).toBeVisible();
   await expect(page.locator(".appointment-card", { hasText: code })).toContainText("$50 deposit paid");
+  // Signing out ends the session on the server too.
+  const session = await page.evaluate(() => sessionStorage.getItem("camotive-session"));
+  const signedOut = page.waitForResponse(r => r.url().endsWith("/api/account/session") && r.request().method() === "DELETE");
   await page.getByRole("button", { name: "Sign out" }).click();
+  expect((await signedOut).status()).toBe(200);
+  expect((await request.get("/api/account/appointments", { headers: { authorization: `Bearer ${session}` } })).status()).toBe(401);
 
   // Or sign in with an emailed 6-digit code.
   await page.getByLabel("Email").fill(email);

@@ -36,6 +36,12 @@ export default function MyAppointments() {
   const [cancelling, setCancelling] = useState<string | null>(null);
 
   const signOut = useCallback((note = "") => { storeSession(null); setSession(null); setAppointments(null); setStage("email"); setMessage(note); }, []);
+  // The Sign out button also ends the session on the server (best effort: the tab
+  // forgets it either way, and it expires within the hour regardless).
+  const endSession = () => {
+    if (session) fetch("/api/account/session", { method: "DELETE", cache: "no-store", headers: { Authorization: `Bearer ${session}` } }).catch(() => {});
+    signOut();
+  };
 
   const loadList = useCallback(async (token: string) => {
     const response = await fetch("/api/account/appointments", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
@@ -169,7 +175,7 @@ export default function MyAppointments() {
     {stage === "list" && appointments && <div className="appointment-list">
       <div className="appointment-list-head">
         <h2>Your appointments</h2>
-        <div className="hero-actions"><a className="button" href="/book">Book another detail</a><button type="button" className="text-button" onClick={() => signOut()}>Sign out</button></div>
+        <div className="hero-actions"><a className="button" href="/book">Book another detail</a><button type="button" className="text-button" onClick={endSession}>Sign out</button></div>
       </div>
       {message && <p className="manage-message" role="status">{message}</p>}
       <h3 className="appointment-group">Upcoming</h3>

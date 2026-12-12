@@ -610,6 +610,38 @@ for (const runtime of ["vercel-rest", "vercel-worker", "cloudflare-binding"]) {
         await database.prepare("UPDATE customer_sessions SET expires = 0").run();
         assert.equal((await list()).status, 401);
       });
+      await t.test("signing out of My appointments ends the session on the server, not just in the tab", async () => {
+        await reset();
+        const booked = await book();
+        const access = (await sealed(`${booked.confirmationCode}-booked`)).text.match(/#access=([a-f0-9]{64})/)[1];
+        const session = (await (await post(signin.POST, "/api/account/session", { access })).json()).session;
+        const list = () => account.GET(new Request("https://booking.example.com/api/account/appointments", { headers: { authorization: `Bearer ${session}` } }));
+        const signOut = (headers = {}) => signin.DELETE(new Request("https://booking.example.com/api/account/session", {
+          method: "DELETE", headers: { origin: "https://booking.example.com", authorization: `Bearer ${session}`, ...headers } }));
+        assert.equal((await list()).status, 200);
+        assert.equal((await signOut({ origin: "https://evil.example" })).status, 403, "only this site can sign the customer out");
+        assert.equal((await list()).status, 200);
+        assert.equal((await signOut({ authorization: "Bearer nonsense" })).status, 401);
+        assert.equal((await signOut()).status, 200);
+        assert.equal((await list()).status, 401, "the token stops working everywhere");
+        assert.equal(await count("customer_sessions"), 0);
+      });
+      await t.test("sign-in code guesses are capped per day, not just per hour", async () => {
+        await reset(); await book();
+        const tryCode = () => post(signin.POST, "/api/account/session", { email: "audit@example.com", code: "000000" });
+        // The next hour, as far as the hourly counter is concerned.
+        const nextHour = async () => {
+          const key = await security.digest(`limit:signin-attempts:${await security.digest("audit@example.com")}:${Math.floor(Date.now() / 3600000)}`);
+          await database.prepare("DELETE FROM booking_limits WHERE key = ?").bind(key).run();
+          store.fullLimits?.clear();
+        };
+        for (let i = 0; i < 10; i++) assert.equal((await tryCode()).status, 401);
+        assert.equal((await tryCode()).status, 429, "10 an hour");
+        await nextHour();
+        for (let i = 0; i < 10; i++) assert.equal((await tryCode()).status, 401);
+        await nextHour();
+        assert.equal((await tryCode()).status, 429, "and 20 a day");
+      });
       await t.test("customer text is escaped in HTML emails", async () => {
         await reset();
         await book({ ...valid(), name: "Eve <img src=x onerror=alert(1)>", vehicle: "Car & \"Co\" <b>bold</b>" });
@@ -618,6 +650,23 @@ for (const runtime of ["vercel-rest", "vercel-worker", "cloudflare-binding"]) {
           assert.ok(!/<img src=x|<b>bold/.test(html), id);
           assert.match(html, /&lt;b&gt;bold&lt;\/b&gt;/);
         }
+      });
+      await t.test("free text can't carry hidden direction or control characters; quote notes may span lines", async () => {
+        await reset();
+        // A right-to-left override or isolate makes text display differently from what
+        // it says (in Cam's emails, dashboard and calendar); C1 controls and Unicode
+        // line separators break lines where plain newlines aren't allowed.
+        for (const changes of [{ name: "Eve\u202Egnp.exe" }, { vehicle: "2024 \u2066Sedan\u2069" }, { address: "100 Synthetic\u0085Street" }, { name: "Audit\u2028Customer" }])
+          assert.equal((await route.POST(request({ ...valid(), ...changes }))).status, 400, JSON.stringify(changes));
+        assert.equal(await count("secure_bookings"), 0);
+        const body = { service: "ceramic", vehicle: "2023 Mustang Mach-E", name: "José Núñez", email: "quote@example.com", phone: "2103930126", timing: "Next month", notes: "Swirls on the hood.\r\nParked in a garage.", turnstileToken: "valid-quote" };
+        assert.equal((await quote.POST(request({ ...body, notes: "Hidden \u202Etxet" }))).status, 400);
+        assert.equal((await quote.POST(request({ ...body, timing: "Next\nmonth" }))).status, 400, "single-line fields stay single-line");
+        const response = await quote.POST(request(body));
+        assert.equal(response.status, 201, "a note on two lines is fine");
+        const cam = await sealed("%-cam");
+        assert.match(cam.text, /Swirls on the hood\.\nParked in a garage\./);
+        assert.match(cam.html, /Swirls on the hood\.<br>Parked in a garage\./);
       });
       await t.test("maintenance sends one reminder the day before, and none for cancelled bookings", async () => {
         await reset(); await book({ ...valid(), date: chicagoDay(1) });

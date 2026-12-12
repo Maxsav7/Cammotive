@@ -977,7 +977,7 @@ p { text-wrap: pretty; }
 .admin-quote.replied { opacity: .7; }
 .quote-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .quote-meta { font-size: 13px; color: var(--muted); }
-.quote-notes { font-size: 14px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.quote-notes { font-size: 14px; color: var(--muted); white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .admin-quote > * { grid-column: 1 / -1; }
 .admin-quote .job-actions { grid-area: auto; padding-top: 10px; }
 .admin-filter { display: flex; gap: 4px; padding: 3px; border-radius: 10px; border: 1px solid var(--line); }
