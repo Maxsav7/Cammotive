@@ -131,6 +131,18 @@ test("phone menu traps focus, closes on Escape, and returns focus to the menu bu
   await expect(page.getByRole("button", { name: "Open navigation" })).toBeFocused();
 });
 
+test("Instagram and TikTok are a tap away in the phone menu", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone-only menu");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const panel = page.getByRole("dialog", { name: "Site menu" });
+  for (const name of [/^Instagram/, /^TikTok/]) {
+    const link = panel.getByRole("link", { name });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
+});
+
 test("phone menu groups expand and links navigate", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone-only menu");
   await page.goto("/");

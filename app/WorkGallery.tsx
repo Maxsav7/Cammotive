@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { FollowBand } from "./SocialLinks";
 
 type Kind = "Exterior" | "Interior" | "Coating";
 // Newest work first. `sized` photos come as 600 px and 1200 px WebP (name-600.webp,
@@ -160,8 +161,8 @@ export default function WorkGallery() {
         <button type="button" className="work-button" onClick={() => { move(1); nudge(); }} aria-label="Next photos" aria-controls="work-track"><Arrow/></button>
       </div>
     </div>
+    <FollowBand inset />
     <div className="section-heading video-heading"><p className="eyebrow">In motion</p><h2>A closer look.</h2><p>Ceramic and glass coating, and a Lamborghini foam wash, up close.</p></div>
     <div className="work-videos">{[["mach-e-ceramic", "Mustang Mach-E GT — ceramic coating walk-around"], ["glass-coating", "Glass coating application"], ["detail-2282", "Lamborghini foam wash"]].map(([file, caption]) => <figure key={file}><video controls playsInline preload="none" poster={`/work/${file}.jpg`} aria-label={caption}><source src={`/work/${file}.mp4`} type="video/mp4"/>Your browser does not support video. <a href={`/work/${file}.mp4`}>Open the video</a>.</video><figcaption>{caption}</figcaption></figure>)}</div>
-    <div className="work-social-links"><a href="https://www.instagram.com/camotivedetailing/" target="_blank" rel="noopener noreferrer">More on Instagram</a><a href="https://www.tiktok.com/@camotivedetailing" target="_blank" rel="noopener noreferrer">Follow on TikTok</a></div>
   </section>;
 }

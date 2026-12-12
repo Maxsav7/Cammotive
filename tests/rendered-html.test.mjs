@@ -100,6 +100,22 @@ test("no customer page shows the same photo twice", async () => {
   }
 });
 
+test("Instagram and TikTok are easy to find: home page, right under the Our Work photos, phone menu and footer", async () => {
+  const instagram = 'href="https://www.instagram.com/camotivedetailing/"', tiktok = 'href="https://www.tiktok.com/@camotivedetailing"';
+  const count = (page, href) => page.split(href).length - 1;
+  const band = page => page.match(/<section[^>]*class="[^"]*follow-band[^"]*"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const home = await html("/");
+  assert.ok(band(home).includes(instagram) && band(home).includes(tiktok), "home page follow band");
+  assert.ok(home.indexOf("follow-band") < home.indexOf('class="section convenience"'), "near the top of the home page");
+  const work = await html("/our-work");
+  assert.ok(band(work).includes(instagram) && band(work).includes(tiktok), "Our Work follow band");
+  assert.ok(work.indexOf('aria-roledescription="carousel"') < work.indexOf("follow-band") && work.indexOf("follow-band") < work.indexOf("work-videos"), "right under the photos");
+  const about = await html("/about");
+  assert.ok(count(about, instagram) >= 2 && count(about, tiktok) >= 2, "phone menu and footer on every page");
+  for (const [, inside] of home.matchAll(/<a[^>]*href="https:\/\/www\.(?:instagram|tiktok)\.com[^"]*"[^>]*>([\s\S]*?)<\/a>/g))
+    assert.match(inside, /opens in a new tab/, "says it opens a new tab");
+});
+
 test("Reviews in the navigation goes straight to the Google profile", async () => {
   const page = await html("/");
   const reviewLinks = [...page.matchAll(/<a[^>]*href="([^"]*)"[^>]*>Reviews(?:<span[^>]*>[^<]*<\/span>)?<\/a>/g)].map(m => m[1]);
