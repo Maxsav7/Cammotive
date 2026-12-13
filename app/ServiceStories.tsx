@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./ServiceStories.module.css";
+import { spaced } from "../lib/spaced";
 
 // The homepage overview of what Camotive does. One photo per service, each used
 // only once on the page, and plain descriptions written as the team ("we").
@@ -43,7 +44,7 @@ export default function ServiceStories() {
       <p>We&apos;re a mobile detailing team serving all of San Antonio. Detailing is booked online. Paint correction and ceramic coating are quoted first, because every finish is different.</p>
     </header>
     <nav className={styles.index} aria-label="Our services">
-      {services.map(s => <a key={s.id} href={`#story-${s.id}`}>{s.eyebrow}</a>)}
+      {spaced(services.map(s => <a key={s.id} href={`#story-${s.id}`}>{s.eyebrow}</a>))}
     </nav>
     {services.map((s, i) => <article key={s.id} id={`story-${s.id}`} className={`${styles.story} ${i % 2 ? styles.reverse : ""}`} aria-labelledby={`${s.id}-heading`}>
       <div className={styles.copy}>

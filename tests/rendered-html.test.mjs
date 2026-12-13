@@ -155,11 +155,19 @@ test("Google gets the business details: name, phone, service area and profiles",
   assert.doesNotMatch(block, /</, "nothing in it can close the script tag");
 });
 
-test("buttons and footer links are separate words in the page text (Google showed 'Book a detailCall')", async () => {
-  for (const path of ["/", "/about", "/ceramic-coating"]) {
-    const page = await html(path);
-    for (const [, inside] of page.matchAll(/class="(?:hero-actions|footer-grid)">([\s\S]*?)<\/(?:div|footer)>/g))
-      assert.doesNotMatch(inside, /<\/a><a /, `${path}: links run together`);
+// The text a search engine or screen reader gets from the HTML: block elements break words, inline ones
+// (links, buttons, spans) don't, so two links side by side read as one word unless there's a space.
+const pageText = page => decode(page
+  .replace(/<(script|style|svg|template)\b[\s\S]*?<\/\1>/gi, " ")
+  .replace(/<\/?(?:div|p|h[1-6]|li|ul|ol|nav|section|article|header|footer|main|aside|figure|figcaption|form|fieldset|legend|label|table|tr|td|th|br|hr|dl|dt|dd|blockquote|details|summary|option|select|textarea|title)\b[^>]*>/gi, " ")
+  .replace(/<[^>]*>/g, ""));
+const realWords = new Set(["TikTok", "TikTok.", "McLaren", "ClearVision.", "pH-neutral"]);
+
+test("no two words run together in any page's text (Google showed 'Book a detailCall')", async () => {
+  for (const path of [...publicPaths, "/appointment"]) {
+    const joined = [...pageText(await html(path)).matchAll(/\S*(?:[a-z0-9)][A-Z(]|[a-z][0-9($]|[.!?][A-Z])\S*/g)]
+      .map(([word]) => word).filter(word => !realWords.has(word));
+    assert.deepEqual(joined, [], `${path}: words run together`);
   }
 });
 

@@ -140,7 +140,7 @@ export default function TermsOfService() {
         <p>This summary is for convenience. The full terms below are what you agree to.</p>
       </div>
       {sections.map(([id, title, body], i) => <article key={id} id={id} className="terms-section">
-        <h2><span>{i + 1}</span>{title}</h2>{body}
+        <h2><span>{i + 1}</span> {title}</h2>{body}
       </article>)}
     </div>
   </section>;

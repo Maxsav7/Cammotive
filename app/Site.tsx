@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import WorkGallery from "./WorkGallery";
 import ServiceStories from "./ServiceStories";
 import MobileMenu from "./MobileMenu";
+import { spaced } from "../lib/spaced";
 import TiltCard from "./TiltCard";
 import CoatingShowcase from "./CoatingShowcase";
 import Logo from "./Logo";
@@ -107,25 +108,25 @@ export default function Site({ page = "home" }: { page?: string }) {
     <div className="pricing-notice"><span>Mobile service anywhere in San Antonio. A ${depositDollars} deposit, paid when you book, confirms your time and goes toward your total. First-time clients get <strong>${firstVisitDiscount} off a Full or Premium Detail</strong>, taken off automatically when booking.</span> <a href="/book">Book a detail</a></div>
     <div className="pricing-step"><span>1</span><div><h3>Choose a service</h3><p>Detailing is booked online. Paint enhancement and coatings are quoted first.</p></div></div>
     <div className="category-tabs three" role="tablist" aria-label="Service category">
-      {categories.map(([id, label, how], i) => <button key={id} id={`${id}-tab`} role="tab" aria-selected={category === id} aria-controls="packages-panel" tabIndex={category === id ? 0 : -1}
+      {spaced(categories.map(([id, label, how], i) => <button key={id} id={`${id}-tab`} role="tab" aria-selected={category === id} aria-controls="packages-panel" tabIndex={category === id ? 0 : -1}
         onKeyDown={e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; e.preventDefault(); const next = categories[(i + (e.key === "ArrowRight" ? 1 : categories.length - 1)) % categories.length][0]; setCategory(next); document.getElementById(`${next}-tab`)?.focus(); }}
-        className={category === id ? "selected" : ""} onClick={() => setCategory(id)}><strong>{label}</strong><small>{how}</small></button>)}
+        className={category === id ? "selected" : ""} onClick={() => setCategory(id)}><strong>{label}</strong>{" "}<small>{how}</small></button>))}
     </div>
     <div className="pricing-step"><span>2</span><div><h3>Compare packages</h3><p>Starting prices for your vehicle size.</p></div><label className="price-size">Vehicle size<select value={vehicleSize} onChange={e => setVehicleSize(e.target.value as VehicleSize)}><option value="small">Small: coupe or sedan</option><option value="medium">Medium: crossover, small SUV or small truck</option><option value="large">Large: full-size truck, large SUV or 3-row SUV</option></select></label></div>
     <div id="packages-panel" role="tabpanel" aria-labelledby={`${category}-tab`} className={`price-grid ${category === "ceramic" ? "two" : category === "enhancement" ? "one" : ""}`}>
       {categories.find(([id]) => id === category)![3].map(id => {
         const item = packages[id]; const quoted = category !== "detailing";
         return <TiltCard className={`price-card ${id === "premium" ? "highlight" : ""}`} key={id}>{id === "premium" && <span className="popular">Deep clean + protection</span>}{id === "enhancement" && <span className="popular">One-stage enhancement</span>}<h3>{item.name}</h3><p>{item.note}</p>
-          <div className="price"><small>From</small><strong>${item.prices[vehicleSize].toLocaleString("en-US")}</strong></div><ul>{item.features.map(f => <li key={f}><span>✓</span>{f}</li>)}</ul>
-          {quoted ? <a className="button" href={`/quote?service=${category}`}>Request a quote</a> : <a className="button" href={`/book?service=${id}&size=${vehicleSize}`}>Book this detail</a>}
+          <div className="price"><small>From</small>{" "}<strong>${item.prices[vehicleSize].toLocaleString("en-US")}</strong></div><ul>{item.features.map(f => <li key={f}><span>✓</span>{f}</li>)}</ul>
+          {quoted ? <a className="button" href={`/quote?service=${category}`}>Request a quote</a> : <a className="button" href={`/book?service=${id}&size=${vehicleSize}`}>Book this detail</a>}{" "}
           <a className="price-phone" href="tel:+12105730671">(210) 573-0671</a></TiltCard>;
       })}
     </div>
     {category === "enhancement" && <p className="menu-notes">Also available as an upgrade to a Full or Premium Detail, quoted separately to account for prep already included. This service is about appearance: paint correction and defect removal aren&apos;t included, and interior detailing and ceramic coating are separate.</p>}
     {category === "ceramic" && <p className="menu-notes">Paint correction is quoted separately. A covered, dry location is needed, and the vehicle must stay out of water and weather during the cure time. Ceramic coatings aren&apos;t scratch-proof and need proper care.</p>}
     <div className="pricing-step"><span>3</span><div><h3>Add what you need</h3><p>Optional upgrades, chosen while booking.</p></div></div>
-    <div className="add-on-catalog">{Object.entries(addOns).map(([id, [name, price]]) => <a key={id} href={`/book?addon=${id}`}><span>{name}{id === "engine" && <small>Included in Premium</small>}</span><strong>${price}{id === "engine" ? "+" : ""}</strong></a>)}
-      <a href="/quote?service=extraction"><span>Shampoo &amp; extraction<small>Separate from Full and Premium</small></span><strong>By quote</strong></a></div>
+    <div className="add-on-catalog">{spaced([...Object.entries(addOns).map(([id, [name, price]]) => <a key={id} href={`/book?addon=${id}`}><span>{name}{id === "engine" && <> <small>Included in Premium</small></>}</span>{" "}<strong>${price}{id === "engine" ? "+" : ""}</strong></a>),
+      <a key="extraction" href="/quote?service=extraction"><span>Shampoo &amp; extraction <small>Separate from Full and Premium</small></span>{" "}<strong>By quote</strong></a>])}</div>
     <p className="menu-notes">Glass coatings use Gtechniq G1 ClearVision. Normal vacuuming and everyday debris are included. Excessive pet hair or sand removal starts at $50. Severe stains, smoke, urine, mildew and unusually neglected vehicles need an assessment and may be quoted separately; stain and odor results depend on the condition. Prices start at the amounts shown and vary by size and condition; protection longevity varies with use, weather and maintenance.</p>
   </section>;
 
@@ -146,20 +147,20 @@ export default function Site({ page = "home" }: { page?: string }) {
   if (page === "admin") return <main className="site-shell inner-page admin-shell" data-theme={theme}><AdminDashboard /></main>;
   return (
     <main className={`site-shell ${isHome ? "home-page" : "inner-page"}`} data-theme={theme}>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      {page !== "book" && <a className="announcement" href="/book"><span>First-time clients get <b>${firstVisitDiscount} off</b> a Full or Premium Detail</span><span className="announcement-cta">Book now <i aria-hidden="true">→</i></span></a>}
+      <a className="skip-link" href="#main-content">Skip to content</a>{" "}
+      {page !== "book" && <a className="announcement" href="/book"><span>First-time clients get <b>${firstVisitDiscount} off</b> a Full or Premium Detail</span>{" "}<span className="announcement-cta">Book now <i aria-hidden="true">→</i></span></a>}
       <div className="header-wrap">
         <header className={`site-header ${scrolled || !isHome || mobileMenu ? "solid" : ""}`}>
           <a className="brand" href="/" aria-label="Camotive Detailing home"><Logo /></a>
           <nav className="desktop-nav" aria-label="Main navigation">
-            <a href="/" aria-current={isHome ? "page" : undefined}>Home</a>
+            <a href="/" aria-current={isHome ? "page" : undefined}>Home</a>{" "}
             <div className="nav-dropdown" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenu(null); }}>
-              <button aria-expanded={menu === "services"} aria-controls="service-menu" onClick={() => setMenu(menu === "services" ? null : "services")}>Services <span>⌄</span></button>
-              {menu === "services" && <div className="dropdown-panel" id="service-menu">{navLinks.map(l => <a key={l.href} href={l.href}><strong>{l.title}</strong><small>{l.sub}</small></a>)}</div>}
-            </div>
-            <a href="/our-work" aria-current={page === "our-work" ? "page" : undefined}>Our Work</a>
-            <a href={googleProfileUrl} target="_blank" rel="noopener noreferrer">Reviews<span className="sr-only"> on Google (opens in a new tab)</span></a>
-            <a href="/contact" aria-current={page === "contact" ? "page" : undefined}>Contact</a>
+              <button aria-expanded={menu === "services"} aria-controls="service-menu" onClick={() => setMenu(menu === "services" ? null : "services")}>Services <span>⌄</span></button>{" "}
+              {menu === "services" && <div className="dropdown-panel" id="service-menu">{spaced(navLinks.map(l => <a key={l.href} href={l.href}><strong>{l.title}</strong>{" "}<small>{l.sub}</small></a>))}</div>}
+            </div>{" "}
+            <a href="/our-work" aria-current={page === "our-work" ? "page" : undefined}>Our Work</a>{" "}
+            <a href={googleProfileUrl} target="_blank" rel="noopener noreferrer">Reviews<span className="sr-only"> on Google (opens in a new tab)</span></a>{" "}
+            <a href="/contact" aria-current={page === "contact" ? "page" : undefined}>Contact</a>{" "}
             <a href="/about" aria-current={page === "about" ? "page" : undefined}>About Us</a>
           </nav>
           <div className="header-actions"><button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? "☼" : "☾"}</button><a className="header-phone" href="tel:+12105730671">(210) 573-0671</a>{" "}<a className="button button-small" href="/book">Book a detail</a><button ref={menuButton} className="mobile-toggle" aria-expanded={mobileMenu} aria-controls="mobile-nav" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? "✕" : "☰"}</button></div>
@@ -209,7 +210,7 @@ export default function Site({ page = "home" }: { page?: string }) {
       </div>
       <footer className="footer"><div className="footer-grid"><div><a className="brand" href="/" aria-label="Camotive Detailing home"><Logo /></a><p>Mobile car detailing anywhere in San Antonio, plus ceramic coating and paint correction by quote.</p><SocialLinks className="footer-socials" showHandle={false} /></div>
         <div><h3>Book</h3><a href="/book">Book a detail</a>{" "}<a href="/quote">Request a quote</a>{" "}<a href="/appointment">My appointment</a>{" "}<a href="tel:+12105730671">(210) 573-0671</a></div>
-        <div><h3>Services</h3>{navLinks.map(l => <a key={l.href} href={l.href}>{l.title}</a>)}<a href="/locations">Service area</a></div>
+        <div><h3>Services</h3>{spaced([...navLinks.map(l => <a key={l.href} href={l.href}>{l.title}</a>), <a key="/locations" href="/locations">Service area</a>])}</div>
         <div><h3>Camotive</h3><a href="/our-work">Our Work</a>{" "}<a href={googleProfileUrl} target="_blank" rel="noopener noreferrer">Reviews<span className="sr-only"> on Google (opens in a new tab)</span></a>{" "}<a href="/contact">Contact</a>{" "}<a href="/about">About Us</a>{" "}<a className="footer-rating" href={googleProfileUrl} target="_blank" rel="noreferrer"><span>★★★★★</span><strong>5.0 on Google</strong></a></div></div>
         <div className="footer-bottom"><p>© {new Date().getFullYear()} Camotive Detailing · <a href="/terms">Terms of Service</a></p><small>Photos and videos by Camotive Detailing</small></div></footer>
       {!["book", "manage", "admin"].includes(page) && <a className="mobile-booking-cta" href={quoteCta ? "/quote" : "/book"}>{quoteCta ? "Request a quote" : "Book a detail"}</a>}

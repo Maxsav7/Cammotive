@@ -9,7 +9,7 @@ export default function MeetTheOwner() {
       <p>Through Camotive, I offer mobile detailing, polishing, and ceramic coatings to help keep your vehicle looking its best. Whether you&apos;re getting a maintenance detail or investing in long-term protection, I take the time to understand what your vehicle needs and explain your options clearly.</p>
       <p>Outside of work and school, you&apos;ll usually find me in the gym, out in nature, or staying active through sports. Being an athlete has taught me discipline, patience, and consistency—qualities I bring to Camotive every day as I continue building my business and improving my craft.</p>
       <p>Camotive is something I&apos;m building one customer at a time. Every booking, referral, and returning client means a lot to me. Thank you for supporting my business and trusting me with your vehicle.</p>
-      <p className="owner-signature"><strong>Camron Freeman</strong><span>Owner, Camotive Detailing</span></p>
+      <p className="owner-signature"><strong>Camron Freeman</strong>{" "}<span>Owner, Camotive Detailing</span></p>
     </div>
     <figure className="owner-photo">
       <img src="/work/camron-freeman-porsche-720.webp" srcSet="/work/camron-freeman-porsche-720.webp 720w, /work/camron-freeman-porsche-1180.webp 1180w"

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { SocialLinks } from "./SocialLinks";
 import Logo from "./Logo";
 import { googleProfileUrl } from "../lib/links";
+import { spaced } from "../lib/spaced";
 
 type Link = { href: string; label: string };
 type Group = { id: string; label: string; links: Link[] };
@@ -66,17 +67,17 @@ export default function MobileMenu({ open, onClose, triggerRef, page, groups }: 
           const isOpen = expanded === group.id;
           return <div className={`menu-group ${isOpen ? "open" : ""}`} key={group.id}>
             <button type="button" aria-expanded={isOpen} aria-controls={`menu-${group.id}`} onClick={() => setExpanded(isOpen ? null : group.id)}>{group.label}<span aria-hidden="true">›</span></button>
-            <div className="menu-sub" id={`menu-${group.id}`} hidden={!isOpen}>{group.links.map((link, i) => <a key={link.href} href={link.href} style={{ "--i": i } as React.CSSProperties} aria-current={current(link.href) ? "page" : undefined} onClick={onClose}>{link.label}</a>)}</div>
+            <div className="menu-sub" id={`menu-${group.id}`} hidden={!isOpen}>{spaced(group.links.map((link, i) => <a key={link.href} href={link.href} style={{ "--i": i } as React.CSSProperties} aria-current={current(link.href) ? "page" : undefined} onClick={onClose}>{link.label}</a>))}</div>
           </div>;
         })}
-        {item({ href: "/our-work", label: "Our Work" })}
-        <a href={googleProfileUrl} target="_blank" rel="noopener noreferrer" onClick={onClose}>Reviews<span className="sr-only"> on Google (opens in a new tab)</span></a>
-        {item({ href: "/contact", label: "Contact" })}
-        {item({ href: "/about", label: "About Us" })}
+        {item({ href: "/our-work", label: "Our Work" })}{" "}
+        <a href={googleProfileUrl} target="_blank" rel="noopener noreferrer" onClick={onClose}>Reviews<span className="sr-only"> on Google (opens in a new tab)</span></a>{" "}
+        {item({ href: "/contact", label: "Contact" })}{" "}
+        {item({ href: "/about", label: "About Us" })}{" "}
         {item({ href: "/appointment", label: "My appointment" })}
       </nav>
       <div className="menu-foot">
-        <a className="button" href="/book" onClick={onClose}>Book a detail</a>
+        <a className="button" href="/book" onClick={onClose}>Book a detail</a>{" "}
         <a className="menu-phone" href="tel:+12105730671">Call or text (210) 573-0671</a>
         <SocialLinks className="menu-socials" showHandle={false} />
       </div>
