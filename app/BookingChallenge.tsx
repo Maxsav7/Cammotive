@@ -16,15 +16,21 @@ function loadScript() {
   return scriptReady;
 }
 export default function BookingChallenge({ siteKey, action, onToken }: { siteKey: string; action: "booking" | "recovery" | "quote"; onToken: (token: string) => void }) {
-  const container = useRef<HTMLDivElement>(null); const [error, setError] = useState(false);
+  // "retry": the check didn't pass this time (often a browser privacy setting), and the
+  // widget offers another try; the warning goes as soon as a try passes.
+  // "blocked": the check couldn't load at all.
+  const container = useRef<HTMLDivElement>(null); const [problem, setProblem] = useState<"" | "retry" | "blocked">("");
   useEffect(() => {
     let active = true; let id: string | undefined;
     loadScript().then(() => {
       if (!active || !container.current || !window.turnstile) return;
-      id = window.turnstile.render(container.current, { sitekey: siteKey, action, callback: onToken,
-        "expired-callback": () => onToken(""), "error-callback": () => { onToken(""); setError(true); } });
-    }).catch(() => { if (active) setError(true); });
+      id = window.turnstile.render(container.current, { sitekey: siteKey, action,
+        callback: (token: string) => { setProblem(""); onToken(token); },
+        "expired-callback": () => onToken(""), "error-callback": () => { onToken(""); setProblem("retry"); } });
+    }).catch(() => { if (active) setProblem("blocked"); });
     return () => { active = false; if (id) window.turnstile?.remove(id); };
   }, [siteKey, action, onToken]);
-  return <div><div ref={container} />{error && <p role="alert">Security check unavailable. Refresh or call (210) 573-0671.</p>}</div>;
+  return <div><div ref={container} />{problem && <p role="alert">{problem === "retry"
+    ? "The security check didn't go through. Tap the box above to try again, or call (210) 573-0671."
+    : "Security check unavailable. Refresh or call (210) 573-0671."}</p>}</div>;
 }
