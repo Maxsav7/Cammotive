@@ -280,6 +280,27 @@ test("if Stripe's webhook is late, the return page confirms with Stripe directly
   await emailsTo(request, email, /^Booked:/);
 });
 
+test("if the security check fails once and then passes, the warning goes away and the form works", async ({ page, request }, testInfo) => {
+  const email = `retry-${testInfo.project.name}@example.com`;
+  // Turnstile reports an error (as with Safari's privacy settings), then passes on its own retry.
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", route => route.fulfill({
+    contentType: "text/javascript",
+    body: `window.turnstile = { render(el, o) { el.textContent = "Security check"; setTimeout(() => o["error-callback"](), 50);
+      setTimeout(() => { el.textContent = "Security check passed"; o.callback("test-" + o.action); }, 1200); return "w"; }, remove() {} };`,
+  }));
+  await page.goto("/quote?service=ceramic");
+  const warning = page.getByRole("alert").filter({ hasText: /security check/i });
+  await expect(warning).toHaveText("The security check didn't go through. Tap the box above to try again, or call (210) 573-0671.");
+  await expect(warning).toBeHidden();
+  await page.getByLabel("Vehicle").fill(`2022 Honda Civic (${testInfo.project.name})`);
+  await page.getByLabel("Full name").fill("Retry Customer");
+  await page.getByLabel("Mobile number").fill("(210) 393-0198");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Request a quote" }).click();
+  await expect(page.getByRole("heading", { name: /reply within one business day/ })).toBeVisible();
+  await emailsTo(request, email, /quote/i);
+});
+
 test("request a ceramic coating quote", async ({ page, request }, testInfo) => {
   const email = `quote-${testInfo.project.name}@example.com`;
   await page.goto("/quote?service=ceramic");
