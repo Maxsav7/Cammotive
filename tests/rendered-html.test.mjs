@@ -100,6 +100,69 @@ test("no customer page shows the same photo twice", async () => {
   }
 });
 
+// What Google and link previews see.
+const site = "https://www.camotivedetailing.com";
+const publicPaths = ["/", "/mobile-detailing", "/ceramic-coating", "/paint-correction", "/locations", "/stone-oak", "/alamo-heights", "/the-dominion", "/leon-springs", "/downtown", "/our-work", "/reviews", "/contact", "/about", "/book", "/quote", "/terms"];
+const decode = text => text.replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
+
+test("every public page has its own title, description and canonical address, and a link preview with a picture", async () => {
+  const titles = new Set(), descriptions = new Set();
+  for (const path of publicPaths) {
+    const page = await html(path);
+    const title = decode(page.match(/<title>([^<]+)<\/title>/)?.[1] ?? "");
+    const description = decode(page.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "");
+    assert.ok(title && !titles.has(title), `${path}: its own title (${title})`);
+    assert.ok(description && !descriptions.has(description), `${path}: its own description`);
+    titles.add(title); descriptions.add(description);
+    assert.ok(title.length <= 65, `${path}: title fits in a search result (${title.length})`);
+    assert.ok(description.length >= 70 && description.length <= 160, `${path}: description fits in a search result (${description.length})`);
+    assert.match(page, new RegExp(`<link rel="canonical" href="${site}${path === "/" ? "/?" : path}"`), `${path}: canonical`);
+    assert.match(page, new RegExp(`<meta property="og:image" content="${site}/og/[a-z0-9-]+\\.jpg"`), `${path}: preview picture`);
+    assert.match(page, /<meta property="og:title" content="[^"]+"/, `${path}: preview title`);
+    assert.match(page, /<meta name="twitter:card" content="summary_large_image"/, `${path}: large preview`);
+  }
+});
+
+test("robots.txt lets search engines in, keeps them out of the API, and points to the sitemap", async () => {
+  const response = await fetch(`${origin}/robots.txt`);
+  assert.equal(response.status, 200);
+  const robots = await response.text();
+  assert.match(robots, /User-Agent: \*/i);
+  assert.match(robots, /Disallow: \/api\//);
+  assert.match(robots, new RegExp(`Sitemap: ${site}/sitemap\\.xml`));
+  // Private pages are kept out by noindex, which Google can only read if it may fetch them.
+  assert.doesNotMatch(robots, /Disallow: \/(admin|manage|appointment)/);
+});
+
+test("the sitemap lists every public page and none of the private ones", async () => {
+  const response = await fetch(`${origin}/sitemap.xml`);
+  assert.equal(response.status, 200);
+  const urls = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/\/$/, ""));
+  assert.deepEqual(urls.sort(), publicPaths.map(path => `${site}${path}`.replace(/\/$/, "")).sort());
+});
+
+test("Google gets the business details: name, phone, service area and profiles", async () => {
+  const page = await html("/");
+  const block = page.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(block, "structured data on the home page");
+  const business = JSON.parse(block);
+  assert.equal(business["@type"], "AutomotiveBusiness");
+  assert.equal(business.name, "Camotive Detailing");
+  assert.equal(business.url, `${site}/`);
+  assert.equal(business.telephone, "+1-210-573-0671");
+  assert.match(JSON.stringify(business.areaServed), /San Antonio/);
+  for (const profile of ["https://www.instagram.com/camotivedetailing/", "https://www.tiktok.com/@camotivedetailing"]) assert.ok(business.sameAs.includes(profile), profile);
+  assert.doesNotMatch(block, /</, "nothing in it can close the script tag");
+});
+
+test("buttons and footer links are separate words in the page text (Google showed 'Book a detailCall')", async () => {
+  for (const path of ["/", "/about", "/ceramic-coating"]) {
+    const page = await html(path);
+    for (const [, inside] of page.matchAll(/class="(?:hero-actions|footer-grid)">([\s\S]*?)<\/(?:div|footer)>/g))
+      assert.doesNotMatch(inside, /<\/a><a /, `${path}: links run together`);
+  }
+});
+
 test("Instagram and TikTok are easy to find: home page, right under the Our Work photos, phone menu and footer", async () => {
   const instagram = 'href="https://www.instagram.com/camotivedetailing/"', tiktok = 'href="https://www.tiktok.com/@camotivedetailing"';
   const count = (page, href) => page.split(href).length - 1;

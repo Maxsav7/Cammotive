@@ -115,7 +115,7 @@ export function CoatingStory() {
       <div><h3>Options</h3><p>A 3-year coating (Nasiol ZR53) or a 5-year coating (Adam&apos;s Graphene Ceramic Coating Advanced). We recommend one after seeing your paint. Coatings aren&apos;t scratch-proof and need proper care.</p></div>
       <div><h3>Looking after it</h3><p>Hand wash with a pH-neutral soap and skip automatic brush washes. Regular maintenance details keep the coating performing.</p></div>
     </div>
-    <div className="hero-actions"><a className="button" href="/quote?service=ceramic">Request a coating quote</a><a className="text-link" href="/our-work">See coated cars</a></div>
+    <div className="hero-actions"><a className="button" href="/quote?service=ceramic">Request a coating quote</a>{" "}<a className="text-link" href="/our-work">See coated cars</a></div>
   </section>;
 }
 
@@ -128,6 +128,6 @@ export function CorrectionStory() {
       <div><h3>What it can&apos;t fix</h3><p>Scratches that go through the clear coat, rock chips and failing paint. We check your paint first and tell you honestly what can and can&apos;t be improved.</p></div>
       <div><h3>Pair it with protection</h3><p>A freshly corrected finish is the ideal base for a ceramic coating, which helps it stay that way.</p></div>
     </div>
-    <div className="hero-actions"><a className="button" href="/quote?service=correction">Request a paint assessment</a><a className="text-link" href="/ceramic-coating">About ceramic coating</a></div>
+    <div className="hero-actions"><a className="button" href="/quote?service=correction">Request a paint assessment</a>{" "}<a className="text-link" href="/ceramic-coating">About ceramic coating</a></div>
   </section>;
 }

@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 // Camotive on Instagram and TikTok: one place for the links, so every page
 // shows the same names and handle.
 export const socials = [
@@ -8,9 +10,10 @@ const handle = "@camotivedetailing";
 
 export function SocialLinks({ className = "", showHandle = true }: { className?: string; showHandle?: boolean }) {
   return <div className={`social-links ${className}`}>
-    {socials.map(({ name, href }) => <a key={name} className="social-link" href={href} target="_blank" rel="noopener noreferrer">
+    {/* A space between the links keeps them separate words in the page text (layout ignores it). */}
+    {socials.map(({ name, href }, i) => <Fragment key={name}>{i > 0 && " "}<a className="social-link" href={href} target="_blank" rel="noopener noreferrer">
       <strong>{name}</strong>{showHandle && <> <span>{handle}</span></>}<span className="sr-only"> (opens in a new tab)</span>
-    </a>)}
+    </a></Fragment>)}
   </div>;
 }
 
