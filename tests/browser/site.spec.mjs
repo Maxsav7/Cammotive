@@ -239,6 +239,28 @@ test("About Us introduces the owner with his photo, and the homepage doesn't", a
   expect(Math.abs(await offset() - before)).toBeLessThan(1);
 });
 
+// Side by side, the photo's top lines up with the first paragraph of Camron's story, under the
+// heading, rather than with the small "Meet the owner" label above it. On phones it comes first.
+test("the owner photo lines up with the start of the story", async ({ page }, testInfo) => {
+  const measure = () => page.evaluate(() => {
+    const top = selector => document.querySelector(selector).getBoundingClientRect().top;
+    return { label: top(".owner .eyebrow"), heading: top("#owner-heading"), story: top(".owner-copy > p"), photo: top(".owner-photo") };
+  });
+  await page.goto("/about");
+  if (testInfo.project.name === "phone") {
+    const { photo, label } = await measure();
+    expect(photo).toBeLessThan(label);
+    return;
+  }
+  for (const width of [820, 1100, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const { label, heading, story, photo } = await measure();
+    expect(photo, `${width}px: below the heading`).toBeGreaterThan(heading);
+    expect(Math.abs(photo - story), `${width}px: level with the first paragraph`).toBeLessThan(2);
+    expect(photo - label, `${width}px: only a little lower than before`).toBeLessThan(160);
+  }
+});
+
 test("Terms of Service: linked from every footer, with the deposit and cancellation terms", async ({ page }) => {
   await page.goto("/");
   await page.locator(".footer-bottom").getByRole("link", { name: "Terms of Service" }).click();

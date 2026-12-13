@@ -637,13 +637,14 @@ p { text-wrap: pretty; }
 .story-columns p { font-size: 16px; color: var(--muted); }
 
 /* ---------- Meet the owner ---------- */
-.owner { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+.owner { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-areas: "head ." "copy photo"; gap: 0 clamp(40px, 6vw, 96px); align-items: start; }
+.owner-head { grid-area: head; max-width: 34em; }
 /* The chrome edge comes from the logo: a 1px gradient ring around the portrait. */
-.owner-photo { margin: 0; padding: 1px; border-radius: 26px; background: var(--chrome); box-shadow: 0 40px 80px -40px #000; }
+.owner-photo { grid-area: photo; margin: 0; padding: 1px; border-radius: 26px; background: var(--chrome); box-shadow: 0 40px 80px -40px #000; }
 .site-shell[data-theme="light"] .owner-photo { box-shadow: 0 30px 60px -36px #1211174d; }
 .owner-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 25px; }
-.owner-copy { max-width: 34em; }
-.owner-copy h2 { margin-bottom: 24px; }
+.owner-copy { grid-area: copy; max-width: 34em; }
+.owner-head h2 { margin-bottom: 24px; }
 /* One body style for the whole story, matching the site's other long-form copy. */
 .owner-copy > p:not(.eyebrow) { font-size: 18px; line-height: 1.65; color: var(--muted); }
 .owner-copy > p + p { margin-top: 16px; }
@@ -659,8 +660,8 @@ p { text-wrap: pretty; }
   .service-story { gap: 44px; }
 }
 @media (max-width: 800px) {
-  .owner { grid-template-columns: 1fr; gap: 36px; }
-  .owner-photo { max-width: 460px; order: -1; }
+  .owner { grid-template-columns: 1fr; grid-template-areas: "photo" "head" "copy"; }
+  .owner-photo { max-width: 460px; margin-bottom: 36px; }
   .service-story { grid-template-columns: 1fr; }
   .service-story.reverse .service-story-media { order: 0; }
   .service-story-media img { aspect-ratio: 4 / 3; }

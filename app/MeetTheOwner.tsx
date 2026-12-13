@@ -1,9 +1,12 @@
-// "Meet the owner" on the About Us page: Camron's portrait and his own words.
+// "Meet the owner" on the About Us page: Camron's portrait and his own words. Side by side, the
+// heading sits on its own row so the portrait starts level with the story (see .owner in globals.css).
 export default function MeetTheOwner() {
   return <section className="section owner" aria-labelledby="owner-heading">
-    <div className="owner-copy">
+    <div className="owner-head">
       <p className="eyebrow">Meet the owner</p>
       <h2 id="owner-heading">Driven by detail.</h2>
+    </div>
+    <div className="owner-copy">
       <p>I&apos;m Camron, the owner of Camotive Detailing and a marketing student at UTSA. I&apos;m building my business here in San Antonio with a simple goal: deliver work I&apos;m proud to put my name on and give people someone they can trust with their vehicle.</p>
       <p>My experience in detailing and ceramic coatings has taught me that a great finish starts with careful preparation. I bring that same attention to every vehicle I work on through Camotive.</p>
       <p>Through Camotive, I offer mobile detailing, polishing, and ceramic coatings to help keep your vehicle looking its best. Whether you&apos;re getting a maintenance detail or investing in long-term protection, I take the time to understand what your vehicle needs and explain your options clearly.</p>
