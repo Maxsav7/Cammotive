@@ -229,6 +229,42 @@ test("unconfigured booking fails closed on either runtime", async () => {
   }
 });
 
+// The website terms are the same agreement as Cam's printed Terms & Policies Agreement: same sections,
+// same clauses. Only the printed form's "sign below" and opt-out box become their online equivalents.
+test("the Terms of Service page carries the Terms & Policies Agreement, section by section", async () => {
+  const text = pageText(await html("/terms")).replace(/\s+/g, " ");
+  const titles = ["Who we are and this agreement", "Services and prices", "What to expect from results", "Booking, deposit, and payment",
+    "Cancelling or changing your appointment", "If we need to cancel or reschedule", "Arrival windows and timing", "Your responsibilities",
+    "Personal belongings", "Vehicle condition and existing damage", "Service concerns, damage, and liability", "Photos and videos",
+    "Your information", "Disputes and Texas law", "Changes to these terms", "Contact us"];
+  let from = text.indexOf("The short version");
+  titles.forEach((title, i) => {
+    const at = text.indexOf(`${i + 1} ${title}`, from);
+    assert.ok(at > from, `section ${i + 1} "${title}" in order`);
+    from = at;
+  });
+  for (const clause of [
+    "Effective December 12, 2026",
+    "If we cancel, choose a full deposit refund or transfer to a new appointment.",
+    "This summary is for convenience. The full terms below govern your appointment.",
+    "We will make these terms available before you accept them. You accept by checking the online agreement box, signing a printed copy of this agreement, confirming agreement by text or phone, or authorizing us to begin after receiving these terms.",
+    "Additional work may increase the price.",
+    "vehicles beyond maintenance condition require Full or Premium Detail pricing, subject to your approval before work begins.",
+    "results depend on paint thickness and condition and do not guarantee perfect paint.",
+    "Your deposit is credited toward the total service price.",
+    "If you cancel, the $50 deposit is non-refundable, subject to applicable law.",
+    "Morning 8–11 AM", "Afternoon 12–3 PM", "Evening 4–8 PM",
+    "To the extent permitted by law and subject to section 11, we are not responsible for belongings left in the vehicle",
+    "you accept risks arising from those pre-existing conditions. This does not override the protections in section 11.",
+    "These reporting periods support prompt resolution and do not waive legal rights or shorten a legally applicable claim period.",
+    "including applicable Texas consumer protections, or limits liability for our gross negligence or willful misconduct.",
+    "This does not prevent condition documentation.",
+    "To the extent permitted by applicable law, disputes will be handled in the courts of Bexar County, Texas, including justice (small claims) court.",
+    "The effective date identifies the version, and each booking is governed by the version accepted when it was made.",
+  ]) assert.ok(text.includes(clause), clause);
+  assert.doesNotMatch(text, /sign(ing)? below|opt-out below/, "no references to a signature form that isn't on the page");
+});
+
 test("pages enforce a script policy with a fresh nonce on every request", async () => {
   for (const path of ["/", "/book", "/admin", "/terms"]) {
     const [first, second] = [await fetch(`${origin}${path}`), await fetch(`${origin}${path}`)];
