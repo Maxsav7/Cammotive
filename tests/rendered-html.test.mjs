@@ -123,6 +123,39 @@ test("every public page has its own title, description and canonical address, an
   }
 });
 
+// Width and height of a PNG (IHDR) or of the first image in an ICO directory, the one Next.js
+// declares in the link tag's sizes attribute.
+const imageSize = bytes => bytes.subarray(0, 4).toString("hex") === "89504e47"
+  ? [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]
+  : [bytes[6] || 256, bytes[7] || 256];
+const icoSizes = bytes => Array.from({ length: bytes.readUInt16LE(4) }, (_, i) => bytes[6 + 16 * i] || 256);
+
+// Google shows one favicon per hostname, read from the home page's link tags: square, at least
+// 8px and ideally over 48px, crawlable, at a stable address (developers.google.com/search/docs/
+// appearance/favicon-in-search). Browser tabs use the same files.
+test("the home page's icons are the Camotive logo files, square, at least 48px, and served as images", async () => {
+  const page = await html("/");
+  const links = [...page.matchAll(/<link\b[^>]*\brel="(icon|shortcut icon|apple-touch-icon)"[^>]*>/g)].map(([tag, rel]) => ({
+    rel, href: /href="([^"]+)"/.exec(tag)?.[1] ?? "", sizes: /sizes="([^"]+)"/.exec(tag)?.[1] ?? "",
+  }));
+  assert.deepEqual(links.map(({ rel, href, sizes }) => `${rel} ${href.split("?")[0]} ${sizes}`).sort(),
+    ["apple-touch-icon /apple-icon.png 180x180", "icon /favicon.ico 48x48", "icon /icon.png 192x192"]);
+  for (const { href, sizes } of links) {
+    const response = await fetch(`${origin}${href}`);
+    assert.equal(response.status, 200, href);
+    assert.match(response.headers.get("content-type") ?? "", /^image\//, href);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(imageSize(bytes).join("x"), sizes, `${href} is really ${sizes}`);
+    if (href.startsWith("/favicon.ico")) assert.deepEqual(icoSizes(bytes), [48, 32, 16], "favicon.ico holds tab sizes, largest first");
+    if (href.startsWith("/apple-icon.png")) assert.equal(bytes[25], 2, "apple-touch-icon is opaque RGB (iOS turns transparency black)");
+  }
+  // Crawlers also ask for /favicon.ico directly, without reading the page.
+  const bare = await fetch(`${origin}/favicon.ico`);
+  assert.equal(bare.status, 200);
+  assert.equal(imageSize(Buffer.from(await bare.arrayBuffer())).join("x"), "48x48");
+  assert.doesNotMatch(page, /vercel\.svg|next\.svg|vercel\.com\/favicon/i, "no default Vercel or Next.js icons");
+});
+
 test("robots.txt lets search engines in, keeps them out of the API, and points to the sitemap", async () => {
   const response = await fetch(`${origin}/robots.txt`);
   assert.equal(response.status, 200);
