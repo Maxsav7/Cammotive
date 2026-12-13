@@ -248,6 +248,9 @@ test("Terms of Service: linked from every footer, with the deposit and cancellat
   await expect(page.locator("#cancelling")).toContainText("$50 deposit is non-refundable");
   await expect(page.locator("#booking")).toContainText("$25 off one Full or Premium Detail");
   await expect(page.locator(".terms-section")).toHaveCount(16);
+  // The effective date names the version a booking agreed to, so it shows on every screen size.
+  await expect(page.locator(".terms-effective")).toBeVisible();
+  await expect(page.locator(".terms-effective")).toHaveText(/^Effective \w+ \d{1,2}, \d{4}$/);
 });
 
 // "Which detail do I need?" on /mobile-detailing: every answer fits on one line, each row of
