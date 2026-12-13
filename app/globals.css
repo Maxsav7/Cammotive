@@ -460,7 +460,8 @@ p { text-wrap: pretty; }
 .work-button:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--text) 6%, transparent); }
 @media (prefers-reduced-motion: reduce) { .work-track { scroll-behavior: auto; } .work-slide img, .work-progress span { transition: none; } }
 .video-heading { margin-top: 112px; }
-.work-videos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 900px; }
+/* The three videos span the same width as the photo carousel above them. */
+.work-videos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .work-videos video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #08080a; border-radius: 18px; }
 
 /* ---------- Ceramic coating showcase ---------- */
@@ -706,7 +707,6 @@ p { text-wrap: pretty; }
   .convenience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .price-card { padding: 30px 24px 26px; }
   .showcase-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .work-videos { max-width: 640px; }
 }
 
 /* Narrow tablets: with six nav items, tighten once more so the header still fits from 801px. */
