@@ -418,12 +418,25 @@ p { text-wrap: pretty; }
 .gallery-filters button { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 15px; transition: border-color .2s, background .2s; }
 .gallery-filters button:hover { border-color: var(--line-strong); }
 .gallery-filters button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
-.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; }
-.photo-grid figure, .work-videos figure { margin: 0; min-width: 0; }
-.photo-grid a { display: block; overflow: hidden; border-radius: 18px; background: var(--surface); }
-.photo-grid img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
-.photo-grid a:hover img { transform: scale(1.03); }
-.photo-grid figcaption, .work-videos figcaption { padding-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+/* Our Work carousel: a row of photos that slides one photo at a time, swipeable,
+   with a few photos in view and the edge of the next one showing. */
+.work-track { --per-view: 3.3; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--per-view) - 1) * 16px) / var(--per-view)); column-gap: 16px;
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scroll-behavior: smooth; scrollbar-width: none; }
+.work-track::-webkit-scrollbar { display: none; }
+.work-slide { scroll-snap-align: start; min-width: 0; }
+.work-slide figure, .work-videos figure { margin: 0; min-width: 0; }
+.work-slide a { display: block; overflow: hidden; border-radius: 18px; background: var(--surface); }
+.work-slide a:focus-visible { outline-offset: -3px; border-radius: 18px; }
+.work-slide img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.work-slide a:hover img { transform: scale(1.03); }
+.work-slide figcaption, .work-videos figcaption { padding-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.work-controls { display: flex; align-items: center; gap: 10px; margin-top: 22px; }
+.work-count { margin: 0 8px 0 0; min-width: 7.5em; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.work-progress { position: relative; flex: 1; height: 2px; margin-right: 10px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.work-progress span { position: absolute; inset: 0 auto 0 0; width: 30%; border-radius: inherit; background: var(--text); transition: transform .12s linear; }
+.work-button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); transition: border-color .2s, background .2s; }
+.work-button:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--text) 6%, transparent); }
+@media (prefers-reduced-motion: reduce) { .work-track { scroll-behavior: auto; } .work-slide img, .work-progress span { transition: none; } }
 .video-heading { margin-top: 112px; }
 .work-videos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 900px; }
 .work-videos video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #08080a; border-radius: 18px; }
@@ -728,7 +741,7 @@ p { text-wrap: pretty; }
   .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .showcase-grid > :last-child { grid-column: 1 / -1; width: 100%; max-width: 380px; justify-self: center; }
   .gallery-heading { flex-direction: column; align-items: flex-start; }
-  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .work-track { --per-view: 2.25; }
 
   .booking-panel { padding: 30px 22px 0; }
   .booking-progress { padding: 18px 22px; }
@@ -761,6 +774,8 @@ p { text-wrap: pretty; }
 }
 
 @media (max-width: 540px) {
+  .work-track { --per-view: 1.22; }
+  .work-count { min-width: 0; margin-right: 4px; }
   .site-shell { padding-bottom: 84px; }
   .theme-toggle { width: 38px; height: 38px; }
   .hero-actions { gap: 12px; }

@@ -76,22 +76,25 @@ test("customer-facing pages never name an individual", async () => {
   }
 });
 
-test("gallery exposes 15 distinct photos and three opt-in video players, one Lamborghini foam wash", async () => {
+test("gallery exposes 34 distinct photos in a carousel and three opt-in video players, one Lamborghini foam wash", async () => {
   const page = await html("/our-work");
-  assert.equal((page.match(/aria-label="View full photo:/g) ?? []).length, 15);
+  assert.equal((page.match(/aria-label="View full photo:/g) ?? []).length, 34);
+  assert.match(page, /aria-roledescription="carousel"/);
+  const full = [...page.matchAll(/<a href="\/work\/([a-z0-9-]+)\.(?:jpg|webp)"[^>]*aria-label="View full photo:/g)].map(m => m[1]);
+  assert.equal(new Set(full).size, 34, "every photo is different");
   assert.equal((page.match(/<video\b/g) ?? []).length, 3);
   assert.equal((page.match(/<video[^>]*aria-label="Lamborghini/g) ?? []).length, 1);
   assert.doesNotMatch(page, /<video[^>]*autoplay/i);
-  for (const path of ["mclaren-hero.jpg", "mclaren-interior.jpg", "detail-2282.mp4", "detail-2278.mp4", "mach-e-front.jpg", "mach-e-ceramic.mp4", "glass-coating.mp4"]) {
+  for (const path of ["mclaren-hero.jpg", "mclaren-interior.jpg", "detail-2282.mp4", "detail-2278.mp4", "mach-e-front.jpg", "mach-e-ceramic.mp4", "glass-coating.mp4", "amg-gt63-side.webp", "amg-gt63-side-600.webp", "jeep-392-dash-600.webp", "chevrolet-rear-seats.webp"]) {
     const response = await fetch(`${origin}/work/${path}`, { method: "HEAD" });
     assert.equal(response.status, 200, path);
-    assert.match(response.headers.get("content-type") ?? "", /image\/jpeg|video\/mp4/);
+    assert.match(response.headers.get("content-type") ?? "", /image\/jpeg|image\/webp|video\/mp4/);
   }
 });
 
 test("no customer page shows the same photo twice", async () => {
   for (const route of ["", "mobile-detailing", "ceramic-coating", "paint-correction", "locations", "stone-oak", "our-work", "reviews", "contact", "book", "quote", "appointment"]) {
-    const photos = [...(await html(`/${route}`)).matchAll(/src="\/work\/([a-z0-9-]+)\.jpg"/g)].map(m => m[1]);
+    const photos = [...(await html(`/${route}`)).matchAll(/src="\/work\/([a-z0-9-]+?)(?:-600)?\.(?:jpg|webp)"/g)].map(m => m[1]);
     const repeated = photos.filter((photo, i) => photos.indexOf(photo) !== i);
     assert.deepEqual(repeated, [], `/${route} repeats ${repeated}`);
   }

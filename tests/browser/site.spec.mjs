@@ -151,10 +151,51 @@ test("ceramic coating page shows the client coating showcase", async ({ page }) 
   expect(await feature.evaluate(v => v.muted)).toBe(true);
 });
 
-test("our work gallery can filter to coating projects", async ({ page }) => {
+test("our work photos slide past in a carousel you can step through, pause and filter", async ({ page }) => {
   await page.goto("/our-work");
+  const carousel = page.locator('[aria-roledescription="carousel"]');
+  const count = carousel.locator(".work-count");
+  await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(34);
+  await expect(count).toHaveText(/^1(–\d+)? of 34$/);
+  await carousel.getByRole("button", { name: "Next photos" }).click();
+  await expect(count).toHaveText(/^2(–\d+)? of 34$/);
+  // It goes round: back from the first photos shows the last ones.
+  await carousel.getByRole("button", { name: "Previous photos" }).click();
+  await expect(count).toHaveText(/^1(–\d+)? of 34$/);
+  await carousel.getByRole("button", { name: "Previous photos" }).click();
+  await expect(count).toHaveText(/(^|–)34 of 34$/);
+  const pause = carousel.getByRole("button", { name: "Pause slideshow" });
+  await pause.click();
+  await expect(carousel.getByRole("button", { name: "Play slideshow" })).toBeVisible();
   await page.getByRole("button", { name: "Coating" }).click();
-  await expect(page.locator(".photo-grid figure")).toHaveCount(4);
+  await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(4);
+  await expect(count).toHaveText(/^1(–\d+)? of 4$/);
+  // Every slide links to its full-size photo.
+  await expect(carousel.locator('[aria-roledescription="slide"] a[target="_blank"]')).toHaveCount(4);
+});
+
+test("the carousel moves on by itself, except for people who prefer less motion", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/our-work");
+  const carousel = page.locator('[aria-roledescription="carousel"]');
+  const count = carousel.locator(".work-count");
+  await expect(count).toHaveText(/^1(–\d+)? of 34$/);
+  // Only while it's on screen. While it runs, its position isn't announced to screen readers.
+  await page.clock.runFor(6000);
+  await expect(count).toHaveText(/^1(–\d+)? of 34$/);
+  await carousel.scrollIntoViewIfNeeded();
+  await expect(count).toHaveAttribute("aria-live", "off");
+  await page.clock.runFor(6000);
+  await expect(count).toHaveText(/^2(–\d+)? of 34$/);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await carousel.scrollIntoViewIfNeeded();
+  await expect(count).toHaveText(/^1(–\d+)? of 34$/);
+  await expect(page.getByRole("button", { name: "Play slideshow" })).toBeVisible();
+  await expect(count).toHaveAttribute("aria-live", "polite");
+  await page.clock.runFor(12000);
+  await expect(count).toHaveText(/^1(–\d+)? of 34$/);
 });
 
 test("About Us introduces the owner with his photo, and the homepage doesn't", async ({ page }) => {
