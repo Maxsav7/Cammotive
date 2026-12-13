@@ -186,6 +186,17 @@ test("our work photos slide past in a carousel you can step through, pause and f
   await expect(carousel.locator('[aria-roledescription="slide"] a[target="_blank"]')).toHaveCount(4);
 });
 
+test("the videos line up with the photos above them, with no empty band beside them", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones swipe through the videos");
+  await page.goto("/our-work");
+  const photos = await page.locator(".work-track").boundingBox();
+  const videos = await page.locator(".work-videos").boundingBox();
+  expect(Math.abs(videos.x - photos.x)).toBeLessThan(2);
+  expect(Math.abs(videos.width - photos.width)).toBeLessThan(2);
+  const last = await page.locator(".work-videos figure").last().boundingBox();
+  expect(Math.abs(last.x + last.width - (photos.x + photos.width))).toBeLessThan(2);
+});
+
 test("the carousel moves on by itself, except for people who prefer less motion", async ({ page }) => {
   await page.clock.install();
   await page.goto("/our-work");
