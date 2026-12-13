@@ -19,6 +19,7 @@ import TermsOfService from "./TermsOfService";
 import { AfterYouBook, CoatingStory, CorrectionStory, DetailChooser, DetailingStories } from "./ServiceInfo";
 import { googleProfileUrl } from "../lib/links";
 import { depositDollars, firstVisitDiscount } from "../lib/booking-catalog";
+import { areaCopy, areas, pageCopy } from "../lib/site-pages";
 
 type PackageId = "full" | "premium" | "maintenance" | "ceramic3" | "ceramic5" | "enhancement";
 type VehicleSize = "small" | "medium" | "large";
@@ -82,23 +83,8 @@ export default function Site({ page = "home" }: { page?: string }) {
   }
 
   const isHome = page === "home";
-  const areas = [["stone-oak", "Stone Oak"], ["alamo-heights", "Alamo Heights"], ["the-dominion", "The Dominion"], ["leon-springs", "Leon Springs"], ["downtown", "Downtown San Antonio"]];
   const currentArea = areas.find(([slug]) => slug === page);
-  const titles: Record<string, [string, string]> = {
-    "mobile-detailing": ["Mobile detailing, done properly.", "Hand detailing at your home or workplace, anywhere in San Antonio. Pick the detail that fits your car, then choose an open time."],
-    "ceramic-coating": ["Ceramic coating. Lasting protection.", "Careful preparation and a durable ceramic layer for gloss, easier washing and protection that lasts years. Quoted after we see your paint."],
-    "paint-correction": ["Bring clarity back to your paint.", "Machine polishing that reduces swirls and haze, tailored to your paint. We assess the finish before quoting."],
-    locations: ["Anywhere in San Antonio.", "Camotive is fully mobile, so we come to homes, workplaces and approved locations across the city."],
-    "our-work": ["See the details for yourself.", "Recent Camotive washes, interiors, finished vehicles and ceramic coatings."],
-    reviews: ["What our customers say.", "Rated 5.0 on Google. Read what our customers say about their detail."],
-    about: ["About us.", "Camotive is a mobile detailing business in San Antonio, owned and run by Camron Freeman."],
-    contact: ["Let's talk about your vehicle.", "Questions about a service, your location or your paint? Call or text us directly."],
-    book: ["Book your detail.", `Choose your detail and add-ons, pick an open time, and pay a $${depositDollars} deposit to confirm it.`],
-    quote: ["Request a quote.", "Ceramic coating and paint correction are quoted after we understand your vehicle. Tell us about it and we'll reply within one business day."],
-    terms: ["Terms of Service.", "The agreement for every Camotive appointment: deposits, cancellations, pricing and what we each look after."],
-    appointment: ["My appointments.", "See every detail you've booked with us, or cancel an upcoming one. We'll email you a code to sign in."],
-  };
-  const title = currentArea ? [`Mobile detailing in ${currentArea[1]}.`, "Professional interior and exterior care at your home or workplace, plus ceramic protection and paint correction by quote."] : titles[page];
+  const title = currentArea ? areaCopy(currentArea[1]) : pageCopy[page];
   // Breadcrumb trail after "Home": the current page, or Service area > neighborhood.
   const pageNames: Record<string, string> = {
     "mobile-detailing": "Detailing", "ceramic-coating": "Ceramic Coating", "paint-correction": "Paint Correction",
@@ -176,7 +162,7 @@ export default function Site({ page = "home" }: { page?: string }) {
             <a href="/contact" aria-current={page === "contact" ? "page" : undefined}>Contact</a>
             <a href="/about" aria-current={page === "about" ? "page" : undefined}>About Us</a>
           </nav>
-          <div className="header-actions"><button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? "☼" : "☾"}</button><a className="header-phone" href="tel:+12105730671">(210) 573-0671</a><a className="button button-small" href="/book">Book a detail</a><button ref={menuButton} className="mobile-toggle" aria-expanded={mobileMenu} aria-controls="mobile-nav" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? "✕" : "☰"}</button></div>
+          <div className="header-actions"><button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? "☼" : "☾"}</button><a className="header-phone" href="tel:+12105730671">(210) 573-0671</a>{" "}<a className="button button-small" href="/book">Book a detail</a><button ref={menuButton} className="mobile-toggle" aria-expanded={mobileMenu} aria-controls="mobile-nav" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? "✕" : "☰"}</button></div>
         </header>
         <MobileMenu open={mobileMenu} onClose={() => setMobileMenu(false)} triggerRef={menuButton} page={page} groups={[
           { id: "services", label: "Services", links: [...navLinks.map(l => ({ href: l.href, label: l.title })), { href: "/locations", label: "Service area" }] },
@@ -196,8 +182,8 @@ export default function Site({ page = "home" }: { page?: string }) {
           {pricing}
           <AfterYouBook />
         </> : page === "manage" || page === "admin" ? null : <section className="inner-hero"><div className="inner-hero-copy"><nav className="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{crumbs.map(([label, href]) => <li key={label}>{href ? <a href={href}>{label}</a> : <span aria-current="page">{label}</span>}</li>)}</ol></nav><h1>{title?.[0]}</h1><p>{title?.[1]}</p>
-          {!["book", "appointment", "quote", "terms"].includes(page) && <div className="hero-actions">{page === "reviews" ? <><a className="button" href={googleProfileUrl} target="_blank" rel="noopener noreferrer" aria-label="Read our Google reviews (opens in a new tab)">Read our Google reviews</a><a className="outline-button" href="/book">Book a detail</a></>
-            : <>{quoteCta ? <a className="button" href={`/quote?service=${page === "paint-correction" ? "correction" : "ceramic"}`}>Request a quote</a> : <a className="button" href="/book">Book a detail</a>}<a className="outline-button" href="tel:+12105730671">Call (210) 573-0671</a></>}</div>}</div>
+          {!["book", "appointment", "quote", "terms"].includes(page) && <div className="hero-actions">{page === "reviews" ? <><a className="button" href={googleProfileUrl} target="_blank" rel="noopener noreferrer" aria-label="Read our Google reviews (opens in a new tab)">Read our Google reviews</a>{" "}<a className="outline-button" href="/book">Book a detail</a></>
+            : <>{quoteCta ? <a className="button" href={`/quote?service=${page === "paint-correction" ? "correction" : "ceramic"}`}>Request a quote</a> : <a className="button" href="/book">Book a detail</a>}{" "}<a className="outline-button" href="tel:+12105730671">Call (210) 573-0671</a></>}</div>}</div>
           {heroImage[page] && <img src={heroImage[page][0]} alt={heroImage[page][1]} />}</section>}
 
         {page === "mobile-detailing" && <><DetailingStories /><DetailChooser />{pricing}<AfterYouBook /></>}
@@ -208,7 +194,7 @@ export default function Site({ page = "home" }: { page?: string }) {
         {page === "reviews" && <section className="section compact-reviews" id="reviews" aria-label="Google reviews"><a className="compact-rating" href={googleProfileUrl} target="_blank" rel="noopener noreferrer" aria-label="Rated 5.0 out of 5 — view Camotive on Google (opens in a new tab)"><b className="google-g" aria-hidden="true">G</b><strong>5.0</strong><span aria-hidden="true">★★★★★</span><small>on Google</small></a><div className="compact-review-links"><a href={googleProfileUrl} target="_blank" rel="noopener noreferrer">Read the reviews on Google</a></div></section>}
         {page === "our-work" && <WorkGallery />}
         {page === "about" && <MeetTheOwner />}
-        {page === "contact" && <section className="section contact-section" id="quote"><div><p className="eyebrow">Contact us</p><h2>Call, text or send a request.</h2><p>For detailing, the quickest way is to book an open time online. For ceramic coating or paint correction, send a quote request or text us a few photos.</p><a className="contact-phone" href="tel:+12105730671">(210) 573-0671</a><div className="hero-actions"><a className="button" href="/book">Book a detail</a><a className="outline-button" href="/quote">Request a quote</a></div></div><div className="contact-card"><h3>Anywhere in San Antonio</h3><p>Homes, workplaces and approved locations.</p><hr /><h3>Already booked?</h3><p>Open the link in your email, or request a new one.</p><a href="/appointment">Find my appointment</a><hr /><h3>Follow Camotive</h3><p>See recent work on Instagram and TikTok.</p><SocialLinks className="contact-socials" /></div></section>}
+        {page === "contact" && <section className="section contact-section" id="quote"><div><p className="eyebrow">Contact us</p><h2>Call, text or send a request.</h2><p>For detailing, the quickest way is to book an open time online. For ceramic coating or paint correction, send a quote request or text us a few photos.</p><a className="contact-phone" href="tel:+12105730671">(210) 573-0671</a><div className="hero-actions"><a className="button" href="/book">Book a detail</a>{" "}<a className="outline-button" href="/quote">Request a quote</a></div></div><div className="contact-card"><h3>Anywhere in San Antonio</h3><p>Homes, workplaces and approved locations.</p><hr /><h3>Already booked?</h3><p>Open the link in your email, or request a new one.</p><a href="/appointment">Find my appointment</a><hr /><h3>Follow Camotive</h3><p>See recent work on Instagram and TikTok.</p><SocialLinks className="contact-socials" /></div></section>}
         {page === "book" && <section className="booking section" id="booking"><BookingFlow /></section>}
         {page === "quote" && <section className="section quote-section"><QuoteForm /></section>}
         {page === "manage" && <ManageBooking />}
@@ -217,14 +203,14 @@ export default function Site({ page = "home" }: { page?: string }) {
         {page === "terms" && <TermsOfService />}
         {(isHome || ["mobile-detailing", "locations"].includes(page) || currentArea) && faq}
         {page !== "manage" && page !== "admin" && <section className="final-cta">{/* The CLA also appears in the gallery and coating showcase; don't show it twice. */}{!["our-work", "ceramic-coating"].includes(page) && <img src="/work/mercedes-cla-rear.jpg" alt="" loading="lazy" decoding="async" />}
-          {quoteCta && page !== "quote" ? <><h2>Ready for a quote?</h2><p>Tell us about your vehicle and what you&apos;d like. We reply within one business day.</p><div className="hero-actions"><a className="button" href={`/quote?service=${page === "paint-correction" ? "correction" : "ceramic"}`}>Request a quote</a><a className="outline-button" href="sms:+12105730671">Text us photos</a></div></>
-            : <><h2>Ready for your next detail?</h2><p>Pick an open time online and it&apos;s booked instantly. Prefer to talk first? Call or text anytime.</p><div className="hero-actions"><a className="button" href="/book">Book a detail</a><a className="outline-button" href="tel:+12105730671">Call (210) 573-0671</a></div></>}
+          {quoteCta && page !== "quote" ? <><h2>Ready for a quote?</h2><p>Tell us about your vehicle and what you&apos;d like. We reply within one business day.</p><div className="hero-actions"><a className="button" href={`/quote?service=${page === "paint-correction" ? "correction" : "ceramic"}`}>Request a quote</a>{" "}<a className="outline-button" href="sms:+12105730671">Text us photos</a></div></>
+            : <><h2>Ready for your next detail?</h2><p>Pick an open time online and it&apos;s booked instantly. Prefer to talk first? Call or text anytime.</p><div className="hero-actions"><a className="button" href="/book">Book a detail</a>{" "}<a className="outline-button" href="tel:+12105730671">Call (210) 573-0671</a></div></>}
         </section>}
       </div>
       <footer className="footer"><div className="footer-grid"><div><a className="brand" href="/" aria-label="Camotive Detailing home"><Logo /></a><p>Mobile car detailing anywhere in San Antonio, plus ceramic coating and paint correction by quote.</p><SocialLinks className="footer-socials" showHandle={false} /></div>
-        <div><h3>Book</h3><a href="/book">Book a detail</a><a href="/quote">Request a quote</a><a href="/appointment">My appointment</a><a href="tel:+12105730671">(210) 573-0671</a></div>
+        <div><h3>Book</h3><a href="/book">Book a detail</a>{" "}<a href="/quote">Request a quote</a>{" "}<a href="/appointment">My appointment</a>{" "}<a href="tel:+12105730671">(210) 573-0671</a></div>
         <div><h3>Services</h3>{navLinks.map(l => <a key={l.href} href={l.href}>{l.title}</a>)}<a href="/locations">Service area</a></div>
-        <div><h3>Camotive</h3><a href="/our-work">Our Work</a><a href={googleProfileUrl} target="_blank" rel="noopener noreferrer">Reviews<span className="sr-only"> on Google (opens in a new tab)</span></a><a href="/contact">Contact</a><a href="/about">About Us</a><a className="footer-rating" href={googleProfileUrl} target="_blank" rel="noreferrer"><span>★★★★★</span><strong>5.0 on Google</strong></a></div></div>
+        <div><h3>Camotive</h3><a href="/our-work">Our Work</a>{" "}<a href={googleProfileUrl} target="_blank" rel="noopener noreferrer">Reviews<span className="sr-only"> on Google (opens in a new tab)</span></a>{" "}<a href="/contact">Contact</a>{" "}<a href="/about">About Us</a>{" "}<a className="footer-rating" href={googleProfileUrl} target="_blank" rel="noreferrer"><span>★★★★★</span><strong>5.0 on Google</strong></a></div></div>
         <div className="footer-bottom"><p>© {new Date().getFullYear()} Camotive Detailing · <a href="/terms">Terms of Service</a></p><small>Photos and videos by Camotive Detailing</small></div></footer>
       {!["book", "manage", "admin"].includes(page) && <a className="mobile-booking-cta" href={quoteCta ? "/quote" : "/book"}>{quoteCta ? "Request a quote" : "Book a detail"}</a>}
     </main>
