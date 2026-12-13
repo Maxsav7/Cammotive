@@ -287,6 +287,29 @@ p { text-wrap: pretty; }
 .final-cta p { max-width: 30em; margin-bottom: 34px; font-size: 18px; color: #ffffffc2; }
 .final-cta .outline-button { color: #fff; }
 
+/* ---------- Instagram and TikTok ---------- */
+.social-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.social-links .social-link { display: inline-flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 64px; margin: 0; padding: 12px 28px;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--text); font-size: 13.5px; text-decoration: none; transition: border-color .2s, background .2s; }
+.social-links .social-link strong { font-size: 17px; font-weight: 620; font-stretch: 108%; line-height: 1.2; }
+.social-links .social-link span:not(.sr-only) { color: var(--muted); line-height: 1.3; }
+.social-links .social-link:hover { border-color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.follow-band.section { padding-top: 0; padding-bottom: 0; }
+.follow-band-inset { margin-top: 64px; }
+.follow-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px 48px; padding: 44px 48px; border-radius: 28px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--panel-edge); }
+.follow-panel h2 { font-size: clamp(28px, 3.2vw, 40px); margin-bottom: 10px; }
+.follow-panel p { color: var(--muted); max-width: 32em; }
+.footer-socials .social-link, .menu-socials .social-link { min-height: 44px; padding: 8px 20px; }
+.footer-socials .social-link strong, .menu-socials .social-link strong { font-size: 15px; }
+.footer-socials { margin-top: 6px; }
+.contact-socials { margin-top: 14px; }
+.menu-socials .social-link { flex: 1; align-items: center; }
+@media (max-width: 760px) {
+  .follow-panel { grid-template-columns: 1fr; padding: 30px 24px; }
+  .follow-panel .social-link { flex: 1 1 180px; }
+  .follow-band-inset { margin-top: 48px; }
+}
+
 /* ---------- Footer ---------- */
 .footer { padding: 72px var(--gutter) 0; border-top: 1px solid var(--line); }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; }
@@ -295,7 +318,6 @@ p { text-wrap: pretty; }
 .footer-grid h3 { font-size: 15px; font-weight: 600; font-stretch: 108%; margin-bottom: 6px; }
 .footer-grid a { font-size: 15px; color: var(--muted); transition: color .2s; }
 .footer-grid a:hover { color: var(--text); }
-.socials { display: flex; gap: 20px; }
 .footer-rating { display: flex; flex-direction: column; gap: 6px; }
 .footer-rating span { color: var(--text); letter-spacing: 2px; font-size: 14px; }
 .footer-rating strong { color: var(--text); font-weight: 600; }
@@ -440,8 +462,6 @@ p { text-wrap: pretty; }
 .video-heading { margin-top: 112px; }
 .work-videos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 900px; }
 .work-videos video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #08080a; border-radius: 18px; }
-.work-social-links { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 44px; font-size: 15px; font-weight: 600; }
-.work-social-links a { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
 
 /* ---------- Ceramic coating showcase ---------- */
 .coating-showcase { border-bottom: 1px solid var(--line); }

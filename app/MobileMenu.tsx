@@ -5,6 +5,7 @@
 // nested groups with a staggered reveal. Built on CSS transitions instead of a
 // motion library; the global reduced-motion rule turns the movement off.
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { SocialLinks } from "./SocialLinks";
 import Logo from "./Logo";
 import { googleProfileUrl } from "../lib/links";
 
@@ -77,6 +78,7 @@ export default function MobileMenu({ open, onClose, triggerRef, page, groups }: 
       <div className="menu-foot">
         <a className="button" href="/book" onClick={onClose}>Book a detail</a>
         <a className="menu-phone" href="tel:+12105730671">Call or text (210) 573-0671</a>
+        <SocialLinks className="menu-socials" showHandle={false} />
       </div>
     </div>
   </div>;

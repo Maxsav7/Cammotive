@@ -8,6 +8,7 @@ import MobileMenu from "./MobileMenu";
 import TiltCard from "./TiltCard";
 import CoatingShowcase from "./CoatingShowcase";
 import Logo from "./Logo";
+import { FollowBand, SocialLinks } from "./SocialLinks";
 import BookingFlow from "./BookingFlow";
 import QuoteForm from "./QuoteForm";
 import ManageBooking from "./ManageBooking";
@@ -190,6 +191,7 @@ export default function Site({ page = "home" }: { page?: string }) {
               <p className="hero-quote">Ceramic coating or paint correction? <a href="/quote">Request a quote</a></p>
               <a className="hero-rating" href={googleProfileUrl} target="_blank" rel="noopener noreferrer" aria-label="Rated 5.0 out of 5 — view Camotive on Google (opens in a new tab)"><b className="google-g" aria-hidden="true">G</b><strong>5.0</strong><span aria-hidden="true">★★★★★</span><small>Google reviews</small></a></div></section>
           <ServiceStories />
+          <FollowBand />
           <section className="section convenience"><div className="section-heading"><p className="eyebrow">We come to you</p><h2>Your schedule. Your location.</h2><p>Detailing that works around your day, anywhere in San Antonio.</p></div><div className="convenience-grid">{[["Home", "Get a detail without leaving your driveway."], ["Workplace", "We work on your car while you work."], ["Apartment", "Arrange access and property permission in advance."], ["Somewhere else", "Tell us where the car is and we'll confirm the spot works."]].map(([name, desc]) => <a href="/book" key={name}><div><h3>{name}</h3><p>{desc}</p></div></a>)}</div></section>
           {pricing}
           <AfterYouBook />
@@ -206,7 +208,7 @@ export default function Site({ page = "home" }: { page?: string }) {
         {page === "reviews" && <section className="section compact-reviews" id="reviews" aria-label="Google reviews"><a className="compact-rating" href={googleProfileUrl} target="_blank" rel="noopener noreferrer" aria-label="Rated 5.0 out of 5 — view Camotive on Google (opens in a new tab)"><b className="google-g" aria-hidden="true">G</b><strong>5.0</strong><span aria-hidden="true">★★★★★</span><small>on Google</small></a><div className="compact-review-links"><a href={googleProfileUrl} target="_blank" rel="noopener noreferrer">Read the reviews on Google</a></div></section>}
         {page === "our-work" && <WorkGallery />}
         {page === "about" && <MeetTheOwner />}
-        {page === "contact" && <section className="section contact-section" id="quote"><div><p className="eyebrow">Contact us</p><h2>Call, text or send a request.</h2><p>For detailing, the quickest way is to book an open time online. For ceramic coating or paint correction, send a quote request or text us a few photos.</p><a className="contact-phone" href="tel:+12105730671">(210) 573-0671</a><div className="hero-actions"><a className="button" href="/book">Book a detail</a><a className="outline-button" href="/quote">Request a quote</a></div></div><div className="contact-card"><h3>Anywhere in San Antonio</h3><p>Homes, workplaces and approved locations.</p><hr /><h3>Already booked?</h3><p>Open the link in your email, or request a new one.</p><a href="/appointment">Find my appointment</a><hr /><h3>Follow Camotive</h3><a href="https://www.instagram.com/camotivedetailing/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.tiktok.com/@camotivedetailing" target="_blank" rel="noreferrer">TikTok</a></div></section>}
+        {page === "contact" && <section className="section contact-section" id="quote"><div><p className="eyebrow">Contact us</p><h2>Call, text or send a request.</h2><p>For detailing, the quickest way is to book an open time online. For ceramic coating or paint correction, send a quote request or text us a few photos.</p><a className="contact-phone" href="tel:+12105730671">(210) 573-0671</a><div className="hero-actions"><a className="button" href="/book">Book a detail</a><a className="outline-button" href="/quote">Request a quote</a></div></div><div className="contact-card"><h3>Anywhere in San Antonio</h3><p>Homes, workplaces and approved locations.</p><hr /><h3>Already booked?</h3><p>Open the link in your email, or request a new one.</p><a href="/appointment">Find my appointment</a><hr /><h3>Follow Camotive</h3><p>See recent work on Instagram and TikTok.</p><SocialLinks className="contact-socials" /></div></section>}
         {page === "book" && <section className="booking section" id="booking"><BookingFlow /></section>}
         {page === "quote" && <section className="section quote-section"><QuoteForm /></section>}
         {page === "manage" && <ManageBooking />}
@@ -219,7 +221,7 @@ export default function Site({ page = "home" }: { page?: string }) {
             : <><h2>Ready for your next detail?</h2><p>Pick an open time online and it&apos;s booked instantly. Prefer to talk first? Call or text anytime.</p><div className="hero-actions"><a className="button" href="/book">Book a detail</a><a className="outline-button" href="tel:+12105730671">Call (210) 573-0671</a></div></>}
         </section>}
       </div>
-      <footer className="footer"><div className="footer-grid"><div><a className="brand" href="/" aria-label="Camotive Detailing home"><Logo /></a><p>Mobile car detailing anywhere in San Antonio, plus ceramic coating and paint correction by quote.</p><div className="socials"><a href="https://www.instagram.com/camotivedetailing/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.tiktok.com/@camotivedetailing" target="_blank" rel="noreferrer">TikTok</a></div></div>
+      <footer className="footer"><div className="footer-grid"><div><a className="brand" href="/" aria-label="Camotive Detailing home"><Logo /></a><p>Mobile car detailing anywhere in San Antonio, plus ceramic coating and paint correction by quote.</p><SocialLinks className="footer-socials" showHandle={false} /></div>
         <div><h3>Book</h3><a href="/book">Book a detail</a><a href="/quote">Request a quote</a><a href="/appointment">My appointment</a><a href="tel:+12105730671">(210) 573-0671</a></div>
         <div><h3>Services</h3>{navLinks.map(l => <a key={l.href} href={l.href}>{l.title}</a>)}<a href="/locations">Service area</a></div>
         <div><h3>Camotive</h3><a href="/our-work">Our Work</a><a href={googleProfileUrl} target="_blank" rel="noopener noreferrer">Reviews<span className="sr-only"> on Google (opens in a new tab)</span></a><a href="/contact">Contact</a><a href="/about">About Us</a><a className="footer-rating" href={googleProfileUrl} target="_blank" rel="noreferrer"><span>★★★★★</span><strong>5.0 on Google</strong></a></div></div>
