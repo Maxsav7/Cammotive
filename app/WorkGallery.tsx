@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FollowBand } from "./SocialLinks";
 
 type Kind = "Exterior" | "Interior" | "Coating";
@@ -133,7 +133,7 @@ export default function WorkGallery() {
   const position = last > first + 1 ? `${first + 1}–${last} of ${total}` : `${first + 1} of ${total}`;
 
   return <section className="section work-gallery">
-    <div className="gallery-heading"><div><p className="eyebrow">Our work</p><h2>Care you can see.</h2></div><div className="gallery-filters" role="group" aria-label="Filter project photos">{["All", "Exterior", "Interior", "Coating"].map(label => <button type="button" key={label} aria-pressed={filter === label} onClick={() => choose(label)}>{label}</button>)}</div></div>
+    <div className="gallery-heading"><div><p className="eyebrow">Our work</p><h2>Care you can see.</h2></div><div className="gallery-filters" role="group" aria-label="Filter project photos">{["All", "Exterior", "Interior", "Coating"].map((label, i) => <Fragment key={label}>{i > 0 && " "}<button type="button" aria-pressed={filter === label} onClick={() => choose(label)}>{label}</button></Fragment>)}</div></div>
     <div className="work-carousel" ref={carousel} role="region" aria-roledescription="carousel" aria-label="Project photos"
       onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false); }}>
